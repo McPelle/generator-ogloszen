@@ -1,5 +1,6 @@
-{"version":"5.2","notes":[
-"Generator łapie niezgodny stan: „nowy”, a w opisie ślady używania, albo „bardzo dobry” z wadami. To częsty powód sporu i zgłoszeń.",
-"Dziś: gdy limit wyczerpany, widzisz, co wystawisz jutro, i czy jutro jest dzień przerwy.",
-"Plan: wystawione, sprzedane i zarobek w tym miesiącu.",
-"Porady: jak zabezpieczyć konto (weryfikacja dwuetapowa, silne hasło)."]}
+{"version":"5.3","notes":[
+"Puls: wykres z ostatnich dni, czy idzie w górę, czy w dół.",
+"Puls: ostrzega przed nagłym wysypem ogłoszeń po długiej przerwie (wygląda jak przejęte konto albo start sklepu).",
+"Generator: ostrzega, gdy kategoria nie pasuje do rzeczy. Złą kategorię Vinted ukrywa, a ludzie ją zgłaszają.",
+"Plan: pokazuje 10 ostatnich sprzedanych, reszta pod przyciskiem. Szybciej działa przy dużej liście.",
+"Ostrzeżenie, gdy pamięć telefonu dla aplikacji jest prawie pełna."]}

@@ -773,6 +773,7 @@ if(r.stan==='nzm'&&o.filter(i=>i.stan==='nzm'&&i.s<2).length>=2)add(10,'kilka rz
 if(r.marka&&act.length>=5){const n=act.filter(i=>i.marka===r.marka).length;if(n/act.length>.5)add(10,'ponad połowa ogłoszeń to ta sama marka; wystawiaj na przemian z innymi')}
 if((r.stan==='nzm'||r.stan==='nbm')&&/nosz|noszon|używan|ślad|przetar|sprane|zmechac|plam/i.test((r.d||'').replace(/bez (śladów|wad)[^.]*/gi,'')))add(12,'stan „nowy”, a w opisie są ślady używania; wybierz zgodny stan, inaczej spór i zgłoszenie');
 if(r.stan==='bdb'&&val('i-wady')&&!/brak|bez|nie ma|żadn/i.test(val('i-wady')))add(6,'stan „bardzo dobry” z opisanymi wadami; uczciwiej wybrać „dobry”, kupujący nie poczuje się oszukany','mid');
+{const dk=detect(r.co||'');if(dk&&r.kat&&dk!==r.kat&&KATN[dk]&&KATN[r.kat])add(8,'kategoria „'+KATN[r.kat]+'” nie pasuje do „'+r.co+'”; rzeczy w złej kategorii Vinted ukrywa, a ludzie je zgłaszają. Lepiej: „'+KATN[dk]+'”','mid')}
 if(r.stan==='zad'&&!val('i-wady'))add(8,'stan zadowalający bez opisanych wad wygląda podejrzanie; dopisz, co jest nie tak');
 if(r.kind==='item'&&!$('i-dow').checked&&!$('i-par').checked&&!val('i-kup'))add(3,'uzupełnij „Teczkę na wypadek zgłoszenia”: skąd masz rzecz i czy masz jej stare zdjęcie','mid');
 if(r.kind==='item'&&!$('i-fot').checked)add(20,'zdjęcia z internetu albo od producenta to jawny znak sklepu; zrób własne w domu');
@@ -913,9 +914,9 @@ const ship=sf.filter(i=>!i.w),dr=of.filter(longOn),rest=of.filter(i=>!longOn(i))
 if(ship.length)h+='<div class="day">Do wysłania</div><p class="hint">Pakowanie: rzecz czysta i złożona, w woreczek, potem w karton albo foliopak. Etykieta z Vinted na wierzchu. Zrób zdjęcie paczki przed nadaniem.</p>'+ship.map(i=>card(i)).join('');
 if(dr.length)h+='<div class="day">Wiszą długo, obniż cenę</div><p class="hint">Wystawione ponad 10 dni temu. Obniż w Vinted o ok. 10% i kliknij „Obniżyłem”. Po miesiącu zmień też zdjęcie główne na inne ujęcie. Nie usuwaj i nie wystawiaj od nowa: ciągłe ponowne wystawianie to znany sygnał dla automatów Vinted.</p>'+dr.map(i=>card({...i,drop:1})).join('');
 if(rest.length)h+='<div class="day">Wystawione</div>'+rest.map(i=>card(i)).join('');
-const sh=sf.filter(i=>i.w);if(sh.length)h+='<div class="day">Sprzedane</div>'+sh.slice().reverse().map(i=>card(i)).join('');
+const sh=sf.filter(i=>i.w);if(sh.length){const sr=sh.slice().reverse(),all=renderPlan.allS||q;h+='<div class="day">Sprzedane ('+sh.length+')</div>'+(all?sr:sr.slice(0,10)).map(i=>card(i)).join('')+(!all&&sr.length>10?'<button class="btn alt" id="p-alls" type="button">Pokaż wszystkie sprzedane</button>':'')}
 $('plan').innerHTML=h||'<div class="empty">Nic nie pasuje do wyszukiwania.</div>'};
-$('plan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=items.find(x=>x.id==b.dataset.id);if(!i)return;const a=b.dataset.a;
+$('plan').addEventListener('click',e=>{if(e.target.id==='p-alls'){renderPlan.allS=1;renderPlan();return}const b=e.target.closest('button');if(!b)return;const i=items.find(x=>x.id==b.dataset.id);if(!i)return;const a=b.dataset.a;
 if(a==='cp')copy(i.d);
 if(a==='ct')copy(i.t);
 if(a==='ob'){i.ob=1;store();renderPlan();toast('Zapisane')}
@@ -1175,9 +1176,10 @@ if(ETAP()===2){const DT=ls.get('vg-tchk',{});if(Object.values(DT).filter(Boolean
 {const s7=items.filter(i=>i.s===2&&i.sd&&daysSince(i.sd)<7).length;if(s7>=6)add(6,'mid',`${s7} sprzedaży w 7 dni.`,'Dużo sprzedaży naraz to regularny dochód w oczach Vinted. Przez kilka dni nic nowego nie wystawiaj, tylko wysyłaj.')}
 {const A=items.filter(i=>i.s<2&&i.ah);let pr=null;for(let x=0;x<A.length&&!pr;x++)for(let y=x+1;y<A.length;y++)if(ham(A[x].ah,A[y].ah)<=4){pr=[A[x],A[y]];break}if(pr)add(8,'bad',`To samo zdjęcie w „${pr[0].t}” i „${pr[1].t}”.`,'Każda rzecz musi mieć własne zdjęcie. Podmień jedno w Vinted przez edycję.')}
 {const n=ls.get('vg-delt',[]).filter(x=>daysSince(x.d)<7).length;if(n>=3)add(8,'mid',`${n} usuniętych wystawionych ogłoszeń w 7 dni.`,'Nie kasuj masowo. Sprzedane oznaczaj jako sprzedane, a niechciane zostaw albo edytuj.')}
+{const on=items.filter(i=>i.on).map(i=>i.on),rec=on.filter(d=>daysSince(d)<3).length,prev=on.filter(d=>daysSince(d)>=3);const lastPrev=prev.length?Math.min(...prev.map(daysSince)):null;if(rec>=4&&lastPrev!=null&&lastPrev>=33)add(10,'bad',`Po ${lastPrev-3} dniach ciszy nagle ${rec} nowych ogłoszeń.`,'Nagły wysyp po długiej przerwie wygląda jak przejęte konto albo start sklepu. Wracaj powoli: 1 dziennie przez tydzień.')}
 {const SB=shadow();if(SB)add(10,'bad',SB,'Możliwe ukrycie ogłoszeń (shadowban). Przez 3–5 dni nic nie wystawiaj, nie usuwaj ogłoszeń i popraw najsłabsze. To często etap przed ostrzeżeniem.')}
 {let n=0;const pp=limitDzis()||per;for(let k=1;k<=60;k++){const d=new Date();d.setDate(d.getDate()-k);const kk=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if((byDay[kk]||0)>Math.max(pp,1))break;n++}if(n>=7&&items.some(i=>i.on))R.push({lvl:'good',msg:`${n>=60?'Ponad 60':n} dni z rzędu w limicie.`,rada:'Tak trzymaj. Spokojne tempo to najlepsza ochrona przed uznaniem za sklep.'})}
-s=Math.max(0,Math.min(krawedz()?59:100,s));lastPuls=s;
+s=Math.max(0,Math.min(krawedz()?59:100,s));lastPuls=s;{const H=ls.get('vg-ph',{});if(H[t]!==s){H[t]=s;const K=Object.keys(H).sort();while(K.length>30)delete H[K.shift()];ls.set('vg-ph',H)}}
 const st=s>=80?['Spokojnie','var(--ok)','Idziesz dobrze. Tak trzymaj.']:s>=60?['Uważaj','var(--warn)','Kilka rzeczy do poprawy, zrób je w pierwszej kolejności.']:['Ryzyko','var(--acc)','Zwolnij i popraw to, co niżej, zanim wystawisz coś nowego.'];
 return{s,st,R,stats:{td,per,sum7,max7,n30,z30,ny,zy,act:act.length}}};
 $('rk').addEventListener('change',()=>{const v=[...$('rk').querySelectorAll('input:checked')].reduce((a,e)=>a+ +e.value,0);
@@ -1210,7 +1212,7 @@ const rv=()=>{const w=items.filter(i=>i.s<2&&i.kind==='item'&&odpor(i.f,i.stan,i
 const renderPuls=()=>{const P=puls(),[lab,col,txt]=P.st,S=P.stats;
 const bad=P.R.filter(r=>r.lvl==='bad'),mid=P.R.filter(r=>r.lvl==='mid');
 const todo=[...bad,...mid].slice(0,3);
-$('pl').innerHTML=`<div class="score"><b style="color:${col}">${P.s}</b><div style="flex:1"><div style="font-weight:800;font-size:18px;color:${col}">${lab}</div><div style="font-size:14px">${txt}</div><div class="bar" style="margin-top:6px"><i style="width:${P.s}%;background:${col}"></i></div></div></div>
+$('pl').innerHTML=`${(H=>{const K=Object.keys(H).sort().slice(-14);if(K.length<3)return '';const v=K.map(k=>H[k]),d=v[v.length-1]-v[0];return `<div style="display:flex;gap:3px;align-items:flex-end;height:44px;margin-bottom:4px" aria-label="Puls z ostatnich dni">${v.map((x,j)=>`<div title="${K[j]}: ${x}" style="flex:1;height:${Math.max(6,x)}%;border-radius:3px;background:${x>=80?'var(--ok)':x>=60?'var(--warn)':'var(--acc)'}"></div>`).join('')}</div><p class="hint" style="margin:0 0 8px">Ostatnie ${K.length} dni: ${d>0?'puls rośnie (+'+d+')':d<0?'puls spada ('+d+'), zwolnij':'bez zmian'}.</p>`})(ls.get('vg-ph',{}))}<div class="score"><b style="color:${col}">${P.s}</b><div style="flex:1"><div style="font-weight:800;font-size:18px;color:${col}">${lab}</div><div style="font-size:14px">${txt}</div><div class="bar" style="margin-top:6px"><i style="width:${P.s}%;background:${col}"></i></div></div></div>
 <div class="kpi" style="margin-top:12px"><div><b>${S.td}/${S.per}</b><span>dziś wystawione</span></div><div><b>${S.sum7}</b><span>w 7 dni</span></div><div><b>${S.n30}</b><span>sprzedaży w 30 dni</span></div></div>
 ${todo.length?'<h2>Co zrobić teraz</h2>'+todo.map((r,i)=>`<div class="tip"><b>${i+1}. ${esc(r.rada)}</b><p>${esc(r.msg)}</p></div>`).join(''):'<div class="warn good">Nic do poprawy. Wystawiaj według planu, kilka rzeczy dziennie.</div>'}
 ${P.R.length>3?'<h2>Wszystko, co widzę</h2><div class="warn mid"><ul>'+P.R.map(r=>'<li>'+esc(r.msg)+'</li>').join('')+'</ul></div>':''}
@@ -1292,7 +1294,7 @@ const tut=()=>{let k=0;const o=document.createElement('div');o.style.cssText='po
 $('tut-b').onclick=tut;
 $('tips1').innerHTML=T1.map(tip).join('');$('tips3').innerHTML=T3.map(tip).join('');$('tips2').innerHTML=T2.map(tip).join('');
 /* ===== ekran startowy, menu i aktualizacje ===== */
-const APP_VERSION='5.2';
+const APP_VERSION='5.3';
 const PWA=(location.protocol==='https:'&&location.hostname.endsWith('github.io'))||location.hostname==='localhost';
 $('ver').textContent='Wersja '+APP_VERSION;$('kal').innerHTML='<p>'+esc(KAL[new Date().getMonth()])+' Rzeczy poza sezonem odłóż: wystawione nie w porę wiszą i trzeba je obniżać.</p>';
 $('ver2').textContent='Wersja aplikacji: '+APP_VERSION+'. Aktualizacje pobierają się same przy uruchomieniu.';
@@ -1307,7 +1309,7 @@ const todo=items.filter(i=>i.s===0).length,td=items.filter(i=>i.on===today()).le
 $('st-plan').textContent=todo?`${todo} do wystawienia`:'Pusty, dodaj rzeczy';
 const nd=todayList().a.length,ns=items.filter(i=>i.s===2&&!i.w).length,no=items.filter(longOn).length;
 $('st-dzis').textContent=nd?`${nd} na dziś, kopiuj i gotowe`:(todo?'Na dziś wystarczy':'Najpierw dodaj rzeczy');
-try{autoBk();fsSet()}catch(e){}
+try{autoBk();fsSet();if(memKB()>4000)setTimeout(()=>toast('Pamięć prawie pełna. Ustawienia: zrób kopię i usuń zdjęcia sprzedanych'),2500)}catch(e){}
 {const E=evs(),spok=E.length?daysSince(E[E.length-1].d):null;if(spok!=null&&spok>=14)setTimeout(()=>{$('st-todo').textContent+=` · ${spok} dni bez sygnałów od Vinted`},0)}
 {const sp=items.filter(i=>i.s===2&&!i.w&&i.sd&&daysSince(i.sd)>=2).length,bk=items.length>=5&&Date.now()-ls.get('vg-bk',0)>7*864e5;$('st-todo').textContent=(trwa()?`TRWA BLOKADA do ${trwa()}. `:krawedz()?'KONTO NA KRAWĘDZI: następna blokada to ban. ':STR().n===1?'Etap 1 po blokadzie. ':'')+(isRest(0)?'Dziś dzień przerwy. ':'')+(ochr()?`Tryb ochronny: ${ochr()} dni. `:'')+(bk?'Zrób kopię: Plan, na dole „Zapisz kopię do pliku”. ':'')+'Dziś: wystaw '+nd+' · wyślij '+ns+' · obniż '+no+(sp?' · '+sp+' spóźnione!':'')}pulsBtn();
 if(notes&&notes.length){T.n.innerHTML='<b>Nowe w wersji '+esc(ver)+'</b><ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';T.n.hidden=false}else T.n.hidden=true;

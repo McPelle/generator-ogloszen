@@ -80,16 +80,39 @@ textarea{min-height:80px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
-.upd{position:fixed;inset:0;z-index:20;background:var(--box);color:#1d1b16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
-.upd[hidden]{display:none}.upd h2{margin:0;font-size:24px}.upd p{margin:0;font-size:15px;max-width:30ch}
-.upd .pb{width:min(320px,80vw);height:12px;background:#ffffff66;border-radius:99px;overflow:hidden}.upd .pb i{display:block;height:100%;width:0;background:#1d1b16;transition:width .15s}
-.upd ul{text-align:left;margin:0;padding-left:20px;font-size:15px;max-width:34ch}.upd button{border:0;border-radius:12px;min-height:50px;padding:0 28px;font:800 17px Archivo,sans-serif;background:#1d1b16;color:#fff}
-@media(prefers-reduced-motion:reduce){.upd .pb i{transition:none}}
+.st{position:fixed;inset:0;z-index:20;background:#2a1f14;color:#f4efe6;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));text-align:center;overflow-y:auto}
+.st h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.05;font-weight:800}
+.st .vp{display:inline-block;background:#e2462b;color:#fff;font-weight:800;font-size:18px;padding:6px 16px;border-radius:99px}
+.st .ss{font-size:15px;color:#d9cdb8;min-height:22px;margin:0}
+.st .pb{width:min(340px,82vw);height:14px;background:#ffffff22;border-radius:99px;overflow:hidden}.st .pb i{display:block;height:100%;width:0;background:#c99a5b;transition:width .2s}
+.st .menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(440px,100%);margin-top:10px}
+.st .menu button{border:0;border-radius:16px;min-height:84px;padding:12px;font:800 17px Archivo,sans-serif;background:#3b2d1e;color:#f4efe6;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
+.st .menu button small{font-weight:500;font-size:13px;color:#d9cdb8}
+.st .menu button.big{grid-column:1/-1;background:#e2462b;color:#fff;min-height:96px;font-size:20px}.st .menu button.big small{color:#ffe3dc}
+.st .nw{width:min(440px,100%);background:#3b2d1e;border-radius:16px;padding:12px 14px;text-align:left;font-size:15px}.st .nw b{display:block;margin-bottom:4px}.st .nw ul{margin:0;padding-left:18px}
+.mbtn{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:2;border:0;border-radius:99px;background:#1d1b16;color:#fff;font:700 14px Archivo,sans-serif;min-height:40px;padding:0 14px}
+.st>:first-child{margin-top:auto;flex:none}.st>:last-child{margin-bottom:auto}
+@media(prefers-reduced-motion:reduce){.st .pb i{transition:none}}
 </style>
 </head>
 <body>
-<div class="upd" id="upd" hidden><svg viewBox="0 0 120 96" width="120" height="96" aria-hidden="true"><path d="M14 40h86v54H14z" fill="#8a6334"/><path d="M14 40h86l-10-16H24z" fill="#e0b67a"/><path d="M28 34c4-14 14-24 22-26 4 8 2 18-4 26z" fill="#e2462b"/><path d="M60 34c2-12 10-22 20-24 3 10-1 18-8 24z" fill="#1d1b16"/></svg><h2 id="upd-h">Sprawdzam aktualizacje</h2><p id="upd-p"></p><div class="pb"><i id="upd-b"></i></div><ul id="upd-n" hidden></ul><button id="upd-ok" type="button" hidden>Uruchom</button></div>
+<div class="st" id="st">
+<svg viewBox="0 0 120 96" width="150" height="120" aria-hidden="true"><path d="M14 40h86v54H14z" fill="#8a6334"/><path d="M14 40h86l-10-16H24z" fill="#e0b67a"/><path d="M57 24h6v16h-6z" fill="#f4efe6" opacity=".55"/><path d="M28 34c4-14 14-24 22-26 4 8 2 18-4 26z" fill="#e2462b"/><path d="M60 34c2-12 10-22 20-24 3 10-1 18-8 24z" fill="#f4efe6"/><path d="M40 58h34v10H40z" fill="#f4efe6" opacity=".7"/></svg>
+<h1>Generator ogłoszeń</h1>
+<span class="vp" id="st-v">wersja</span>
+<p class="ss" id="st-s">Uruchamiam</p>
+<div class="pb" id="st-pb"><i id="st-b"></i></div>
+<div class="nw" id="st-n" hidden></div>
+<div class="menu" id="st-m" hidden>
+<button class="big" data-go="v-new" type="button">Nowe ogłoszenie<small>Opis twoim stylem i ocena ryzyka</small></button>
+<button data-go="v-plan" type="button">Plan<small id="st-plan">na dziś</small></button>
+<button data-go="v-nick" type="button">Nick<small>Generator nicków</small></button>
+<button data-go="v-odp" type="button">Odpowiedzi<small>Dla kupujących</small></button>
+<button data-go="v-tips" type="button">Porady<small>Jak nie dostać bana</small></button>
+</div>
+</div>
 <header>
+<button class="mbtn" id="mbtn" type="button">Menu</button>
 <h1>Generator ogłoszeń</h1>
 <p>Twoje rzeczy, opisane twoim stylem i wystawiane po kilka dziennie.</p>
 <p id="ver" style="font-size:13px;font-weight:700;margin-top:6px"></p>
@@ -562,31 +585,49 @@ const T1=[['Oficjalnie: regularny dochód','Regulamin: sprzedawca komercyjny to 
 const T2=[['Wystawiaj według planu','Kilka dziennie, nie wszystko naraz.'],['Twoje zdania','Pole „jedno zdanie po swojemu” robi największą różnicę.'],['Własne zdjęcia','W domu, przy dziennym świetle. Metka i wady z bliska.'],['Markowe rzeczy','Przy Nike czy Hugo Boss dodaj zdjęcie metki i wszywki.'],['Jedno konto','Nie zakładaj drugiego. Vinted łączy konta i blokuje wszystkie.'],['Nie usuwaj i nie wrzucaj na nowo masowo','Masowe kasowanie i ponowne wystawianie wygląda jak sklep.'],['Rzeczy robione ręcznie','Ich sprzedaż też łamie regulamin zwykłego konta.'],['Odpowiadaj po ludzku','Zakładka Odpowiedzi ma gotowce w twoim stylu.']];
 const tip=([b,p])=>`<div class="tip"><b>${esc(b)}</b><p>${esc(p)}</p></div>`;
 $('tips1').innerHTML=T1.map(tip).join('');$('tips2').innerHTML=T2.map(tip).join('');
-/* ===== aktualizacje (tylko w zainstalowanej aplikacji) ===== */
-const APP_VERSION='2.2';
+/* ===== ekran startowy, menu i aktualizacje ===== */
+const APP_VERSION='2.3';
 const PWA=(location.protocol==='https:'&&location.hostname.endsWith('github.io'))||location.hostname==='localhost';
 $('ver').textContent='Wersja '+APP_VERSION;$('ver2').textContent='Wersja aplikacji: '+APP_VERSION+'. Aktualizacje pobierają się same przy uruchomieniu.';
+$('st-v').textContent='wersja '+APP_VERSION;
 const vNum=v=>String(v).split('.').map(Number).reduce((a,x,i)=>a+x/1000**i,0);
-const U={el:$('upd'),h:$('upd-h'),p:$('upd-p'),b:$('upd-b'),n:$('upd-n'),ok:$('upd-ok')};
-const showNotes=(ver,notes)=>{U.el.hidden=false;U.h.textContent='Zaktualizowano do wersji '+ver;U.p.textContent='Co nowego:';U.b.style.width='100%';U.n.innerHTML=(notes||[]).map(x=>'<li>'+esc(x)+'</li>').join('');U.n.hidden=!notes||!notes.length;U.ok.hidden=false;U.ok.onclick=()=>{U.el.hidden=true}};
-const update=async()=>{
-const pend=ls.get('vg-upd',null);if(pend){ls.set('vg-upd',null);if(pend.v===APP_VERSION){showNotes(APP_VERSION,pend.n);return}if(Date.now()-(pend.t||0)<60000)return}
-U.el.hidden=false;U.h.textContent='Sprawdzam aktualizacje';U.p.textContent='Wersja '+APP_VERSION;U.b.style.width='15%';
-const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),4000);
-let info;try{info=await (await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ctl.signal})).json()}catch(e){}clearTimeout(to);
-if(!info||vNum(info.version)<=vNum(APP_VERSION)){U.el.hidden=true;return}
-U.h.textContent='Pobieram aktualizację '+info.version;U.p.textContent='Chwilka, zaraz się uruchomi.';
-try{const c=await caches.open('ogl-app');const fs=info.files||['./','index.html'];let done=0;
+const T={el:$('st'),s:$('st-s'),b:$('st-b'),pb:$('st-pb'),n:$('st-n'),m:$('st-m'),v:$('st-v')};
+const bar=p=>{T.b.style.width=Math.max(0,Math.min(100,p))+'%'};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const menu=(notes,ver)=>{
+const todo=items.filter(i=>i.s===0).length,td=items.filter(i=>i.on===today()).length,per=+$('p-dzien').value;
+$('st-plan').textContent=todo?`${todo} do wystawienia, dziś ${Math.max(0,per-td)}`:'Pusty, dodaj rzeczy';
+if(notes&&notes.length){T.n.innerHTML='<b>Nowe w wersji '+esc(ver)+'</b><ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';T.n.hidden=false}else T.n.hidden=true;
+T.s.textContent='';T.pb.hidden=true;T.m.hidden=false};
+T.m.addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(!b)return;T.el.hidden=true;go(b.dataset.go)});
+$('mbtn').onclick=()=>{T.el.hidden=false;T.pb.hidden=true;T.s.textContent='';menu()};
+const download=async info=>{
+T.s.textContent='Pobieram aktualizację '+info.version;T.v.textContent='wersja '+APP_VERSION+' → '+info.version;bar(0);
+const c=await caches.open('ogl-app'),fs=info.files||['./','index.html'];let done=0,kb=0;
 for(const f of fs){const r=await fetch(f,{cache:'no-store'});if(!r.ok)throw 0;
 const len=+r.headers.get('content-length')||0,rd=r.body&&r.body.getReader();
-if(rd){const parts=[];let got=0;for(;;){const{done:d,value}=await rd.read();if(d)break;parts.push(value);got+=value.length;U.b.style.width=Math.round(((done+(len?Math.min(1,got/len):.5))/fs.length)*100)+'%';U.p.textContent='Pobrano '+Math.round(got/1024)+' KB'}
-await c.put(f==='./'?'./':f,new Response(new Blob(parts),{headers:{'content-type':r.headers.get('content-type')||''}}))}else await c.put(f,r.clone());
-done++;U.b.style.width=Math.round(done/fs.length*100)+'%'}
+if(rd){const parts=[];let got=0;for(;;){const{done:d,value}=await rd.read();if(d)break;parts.push(value);got+=value.length;bar(((done+(len?Math.min(1,got/len):.5))/fs.length)*100);T.s.textContent='Pobieram aktualizację '+info.version+' · '+Math.round((kb+got)/1024)+' KB'}
+kb+=got;await c.put(f,new Response(new Blob(parts),{headers:{'content-type':r.headers.get('content-type')||''}}))}else await c.put(f,r.clone());
+done++;bar(done/fs.length*100)}
 const reg=await navigator.serviceWorker.getRegistration();reg&&reg.update().catch(()=>{});
-ls.set('vg-upd',{v:info.version,n:info.notes||[],t:Date.now()});U.h.textContent='Uruchamiam nową wersję';setTimeout(()=>location.reload(),300)}
-catch(e){U.h.textContent='Nie udało się pobrać';U.p.textContent='Spróbuję następnym razem. Uruchamiam obecną wersję.';setTimeout(()=>{U.el.hidden=true},1500)}};
-if(PWA&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});update();
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&U.el.hidden){const last=ls.get('vg-chk',0);if(Date.now()-last>3600000){ls.set('vg-chk',Date.now());update()}}})}
+ls.set('vg-upd',{v:info.version,n:info.notes||[],t:Date.now()});T.s.textContent='Instaluję wersję '+info.version;await wait(400);location.reload()};
+const boot=async()=>{
+T.el.hidden=false;T.m.hidden=true;T.pb.hidden=false;bar(5);
+const pend=ls.get('vg-upd',null);
+if(pend){ls.set('vg-upd',null);if(pend.v===APP_VERSION){T.s.textContent='Zaktualizowano do wersji '+APP_VERSION;bar(100);await wait(700);menu(pend.n,APP_VERSION);return}}
+T.s.textContent='Sprawdzam aktualizacje';
+if(!PWA){bar(100);T.s.textContent='Wersja aktualna';await wait(500);menu();return}
+let k=5;const anim=setInterval(()=>{k=Math.min(60,k+4);bar(k)},120);
+const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),5000);
+let info;try{info=await (await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ctl.signal})).json()}catch(e){}
+clearTimeout(to);clearInterval(anim);
+const loop=pend&&Date.now()-(pend.t||0)<60000;
+if(info&&vNum(info.version)>vNum(APP_VERSION)&&!loop){try{await download(info);return}catch(e){T.s.textContent='Nie udało się pobrać, spróbuję następnym razem';await wait(1200)}}
+else{bar(100);T.s.textContent=info?'Masz najnowszą wersję':'Brak internetu, uruchamiam zapisaną wersję';await wait(600)}
+menu()};
+if(PWA&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+boot();
+document.addEventListener('visibilitychange',()=>{if(PWA&&document.visibilityState==='visible'){const last=ls.get('vg-chk',0);if(Date.now()-last>1800000){ls.set('vg-chk',Date.now());fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(i=>{if(vNum(i.version)>vNum(APP_VERSION))boot()}).catch(()=>{})}}});
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

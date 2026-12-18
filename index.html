@@ -247,6 +247,8 @@ kubek ikea"></textarea>
 <label for="i-od">Powiedz o tej rzeczy jedno zdanie po swojemu</label>
 <input id="i-od" placeholder="np. Chodziłem w niej na siłkę, ciepła jest.">
 <p class="hint">To najważniejsze pole. Twoje słowa sprawiają, że opis jest naprawdę twój.</p>
+<div class="chk"><label><input type="checkbox" id="i-fot" checked> Zdjęcia moje, robione w domu</label></div>
+<p class="hint">Nie bierz zdjęć z internetu ani od producenta, Vinted wymienia to wprost jako znak sklepu. Zwykłe tło z domu, jedno zdjęcie z bliska na metkę albo ślady noszenia.</p>
 <div class="chk"><label><input type="checkbox" id="i-dym"> Dom bez dymu</label><label><input type="checkbox" id="i-zw"> Bez zwierząt</label></div>
 <div class="row">
 <div><label for="i-cena">Cena kupna, zł</label><input id="i-cena" type="number" inputmode="numeric" placeholder="jak pamiętasz"></div>
@@ -434,7 +436,7 @@ kubek ikea"></textarea>
 <h2>Co robić</h2>
 <div id="tips2"></div>
 <h2>Gdy mimo to przyjdzie blokada</h2>
-<div class="tip"><p>Jedno spokojne odwołanie przez Pomoc w aplikacji Vinted. Potem 5–7 dni roboczych czekania. Nie zakładaj drugiego konta.</p></div>
+<div class="tip"><p>Jedno spokojne odwołanie przez Pomoc w aplikacji Vinted. Masz na to <b>6 miesięcy</b> od decyzji, ale wyślij jak najszybciej, póki wszystko pamiętasz. Poproś o podanie konkretnego powodu decyzji: zgodnie z unijnym prawem (DSA) platforma ma obowiązek ją uzasadnić. Potem 5–7 dni roboczych czekania. Nie zakładaj drugiego konta.</p></div>
 <div class="out" style="margin-top:0"><p class="d" id="appeal">Dzień dobry,
 moje konto zostało zablokowane z powodu podejrzenia działalności komercyjnej. Jestem osobą prywatną i nie prowadzę firmy. Sprzedaję swoje używane rzeczy, głównie ubrania, których już nie potrzebuję, po porządkach w domu. Mogę przesłać dodatkowe zdjęcia albo odpowiedzieć na pytania. Proszę o ponowne sprawdzenie konta.
 Pozdrawiam
@@ -631,12 +633,14 @@ const dup=o.find(i=>sim(i.d,r.d)>.7);if(dup)add(15,'opis bardzo podobny do „'+
 if(r.kind==='item'){
 const same=o.filter(i=>i.kind==='item'&&i.co===r.co&&(i.marka||'')===(r.marka||'')&&i.s<2);
 if(same.some(i=>(i.rozm||'')!==(r.rozm||'')))add(25,'ta sama rzecz w kilku rozmiarach wygląda jak towar; zostaw jeden rozmiar albo upewnij się, że to naprawdę różne twoje rzeczy');
+else if(same.some(i=>i.f&&(i.f['i-kolor']||'').toLowerCase()!==val('i-kolor').toLowerCase()))add(25,'ta sama rzecz w kilku kolorach wygląda jak towar; zostaw jeden kolor w ogłoszeniach');
 else if(same.length)add(15,'taka sama rzecz już jest w planie (duplikat?)');
 const act=o.filter(i=>i.kind==='item'&&i.s<2).concat([r]);
 if(act.length>=4){const nz=act.filter(i=>i.stan==='nzm'||i.stan==='nbm').length/act.length;if(nz>.3)add(12,`nowe rzeczy to ${Math.round(nz*100)}% ogłoszeń; przeplataj je z używanymi`)}
 if(r.stan==='nzm'&&o.filter(i=>i.stan==='nzm'&&i.s<2).length>=2)add(10,'kilka rzeczy z metką naraz to częsty powód blokady');
 if(r.marka&&act.length>=5){const n=act.filter(i=>i.marka===r.marka).length;if(n/act.length>.5)add(10,'ponad połowa ogłoszeń to ta sama marka; wystawiaj na przemian z innymi')}
 if(r.stan==='zad'&&!val('i-wady'))add(8,'stan zadowalający bez opisanych wad wygląda podejrzanie; dopisz, co jest nie tak');
+if(r.kind==='item'&&!$('i-fot').checked)add(20,'zdjęcia z internetu albo od producenta to jawny znak sklepu; zrób własne w domu');
 if(!r.od)add(5,'dopisz jedno zdanie od siebie, wtedy opis jest naprawdę twój','mid');
 }
 if(r.kind==='lot'){
@@ -666,11 +670,11 @@ const show=()=>{cur=mode==='item'?genItem():genLot();$('o-t').textContent=cur.t;
 $('gen').onclick=show;$('again').onclick=show;
 $('cp-t').onclick=()=>cur&&copy(cur.t);$('cp-d').onclick=()=>cur&&copy(cur.d);$('cp-a').onclick=()=>copy($('appeal').textContent);
 $('ap-f').onclick=()=>{const all=items.filter(i=>i.kind==='item'),used=all.filter(i=>i.stan!=='nzm'&&i.stan!=='nbm').length,sold=items.filter(i=>i.s===2).length,kats=[...new Set(all.map(i=>KATN[i.kat]).filter(Boolean))].slice(0,4).join(', ').toLowerCase();
-$('appeal').textContent=`Dzień dobry,\nmoje konto zostało zablokowane albo ogłoszenia zgłoszone jako działalność komercyjna. Jestem osobą prywatną i nie prowadzę firmy. Sprzedaję swoje rzeczy po porządkach w domu${kats?', głównie '+kats:''}. ${all.length?`Z ${all.length} rzeczy, które sprzedaję, ${used} to rzeczy używane przeze mnie. `:''}${sold?`Do tej pory ${g('sprzedałem','sprzedałam')} ${sold}, wystawiam po kilka dziennie, bez hurtu i bez kupowania na odsprzedaż. `:''}W opisach podaję, jak długo ${g('używałem','używałam')} rzeczy i dlaczego sprzedaję, a zdjęcia robię sam w domu. Mogę przesłać dodatkowe zdjęcia albo odpowiedzieć na pytania. Proszę o ponowne sprawdzenie.\nPozdrawiam\nImię i nazwisko\nNazwa użytkownika`;toast('Uzupełnione z planu')};
-const FIELDS=['i-co','i-kat','i-marka','i-rozm','i-kolor','i-mat','i-kroj','i-wkl','i-pud','i-dzial','i-zest','i-stan','i-ile','i-czemu','i-wady','i-wym','i-od','i-dym','i-zw','i-cena','i-dl','l-co','l-ile','l-rozm','l-skad','l-stan','l-koszt','l-uwagi'];
+$('appeal').textContent=`Dzień dobry,\nmoje konto zostało zablokowane albo ogłoszenia zgłoszone jako działalność komercyjna. Jestem osobą prywatną i nie prowadzę firmy. Sprzedaję swoje rzeczy po porządkach w domu${kats?', głównie '+kats:''}. ${all.length?`Z ${all.length} rzeczy, które sprzedaję, ${used} to rzeczy używane przeze mnie. `:''}${sold?`Do tej pory ${g('sprzedałem','sprzedałam')} ${sold}, wystawiam po kilka dziennie, bez hurtu i bez kupowania na odsprzedaż. `:''}W opisach podaję, jak długo ${g('używałem','używałam')} rzeczy i dlaczego sprzedaję, a zdjęcia robię sam w domu. Mogę przesłać dodatkowe zdjęcia albo odpowiedzieć na pytania. Proszę o ponowne sprawdzenie, a jeśli decyzja zostanie utrzymana, o wskazanie konkretnego powodu.\nPozdrawiam\nImię i nazwisko\nNazwa użytkownika`;toast('Uzupełnione z planu')};
+const FIELDS=['i-fot','i-co','i-kat','i-marka','i-rozm','i-kolor','i-mat','i-kroj','i-wkl','i-pud','i-dzial','i-zest','i-stan','i-ile','i-czemu','i-wady','i-wym','i-od','i-dym','i-zw','i-cena','i-dl','l-co','l-ile','l-rozm','l-skad','l-stan','l-koszt','l-uwagi'];
 const getF=()=>Object.fromEntries(FIELDS.map(i=>[i,$(i).type==='checkbox'?$(i).checked:$(i).value]));
 const setF=f=>{FIELDS.forEach(i=>{if(f&&i in f){if($(i).type==='checkbox')$(i).checked=f[i];else $(i).value=f[i]}});showK()};
-const clearF=()=>{FIELDS.forEach(i=>{const e=$(i);if(e.type==='checkbox')e.checked=false;else if(e.tagName==='SELECT')e.selectedIndex=e.querySelector('[selected]')?[...e.options].findIndex(o=>o.defaultSelected):0;else e.value=''});katTouched=false;showK()};
+const clearF=()=>{FIELDS.forEach(i=>{const e=$(i);if(e.type==='checkbox')e.checked=e.defaultChecked;else if(e.tagName==='SELECT')e.selectedIndex=e.querySelector('[selected]')?[...e.options].findIndex(o=>o.defaultSelected):0;else e.value=''});katTouched=false;showK()};
 $('save').onclick=()=>{if(!cur)return;const rec={t:cur.t,d:cur.d,kind:cur.kind,stan:cur.stan||'',marka:cur.marka||'',co:cur.co||'',rozm:cur.rozm||'',kat:cur.kat||'',od:cur.od||'',c:cur.c||0,sc:assess(cur).s,f:getF()};ls.set('vg-last',{stan:$('i-stan').value,czemu:$('i-czemu').value,dl:$('i-dl').value});
 if(editId){const i=items.find(x=>x.id===editId);if(i)Object.assign(i,rec);editId=null;$('save').textContent='Dodaj do planu';toast('Zapisane zmiany')}else{items.push({id:Date.now(),s:0,on:'',...rec});toast('Dodane do planu')}
 store();clearF();$('res').hidden=true;cur=null;document.querySelector('main').scrollTop=0};
@@ -681,7 +685,7 @@ $('p-dzien').value=String(ls.get('vg-perday',3));
 $('p-dzien').onchange=()=>{ls.set('vg-perday',+$('p-dzien').value);renderPlan()};
 $('p-q').addEventListener('input',()=>renderPlan());
 const ST=['do wystawienia','wystawione','sprzedane'];
-const card=(i,pre='')=>`<div class="item"><div class="top"><div><b>${pre}${esc(i.t)}</b>${i.kind==='lot'?'<small>paczka resztek</small>':''}${i.s<2&&i.c?`<small>cena ${esc(i.c)} zł${i.min?', najniżej '+esc(i.min)+' zł':''}</small>`:''}${i.s===0&&i.kind==='item'&&(z=>z&&!z.ok)(sezon(i.kat,i.co))?'<small>poza sezonem</small>':''}${i.s===2?`<small>${i.zl?esc(i.zl)+' zł, ':''}${esc(i.sd||'')}${i.w?', wysłane':''}</small>`:''}</div><span class="tag s${i.s}">${ST[i.s]}</span></div><div class="acts">
+const card=(i,pre='')=>`<div class="item"><div class="top"><div><b>${pre}${esc(i.t)}</b>${i.kind==='lot'?'<small>paczka resztek</small>':''}${i.s<2&&i.c?`<small>cena ${esc(i.c)} zł${i.min?', najniżej '+esc(i.min)+' zł':''}</small>`:''}${i.s===0&&i.kind==='item'&&(z=>z&&!z.ok)(sezon(i.kat,i.co))?'<small>poza sezonem</small>':''}${i.s===2?`<small>${i.zl?esc(i.zl)+' zł, ':''}${esc(i.sd||'')}${i.w?', wysłane':''}</small>`:''}${i.s===2&&!i.w&&i.sd&&daysSince(i.sd)>=2?`<small style="color:var(--acc);font-weight:700">czeka ${daysSince(i.sd)} dni, wyślij dziś</small>`:''}</div><span class="tag s${i.s}">${ST[i.s]}</span></div><div class="acts">
 <button data-a="cp" data-id="${i.id}" type="button">Kopiuj opis</button>
 ${i.s===0?`<button data-a="next" data-id="${i.id}" type="button">Wystawiłem</button>`:''}
 ${i.s===1&&!i.ask?`<button data-a="ask" data-id="${i.id}" type="button">Sprzedane</button>`:''}
@@ -730,7 +734,7 @@ if(a==='next'){if(i.kind==='lot'&&items.some(x=>x.kind==='lot'&&x.s===1)){toast(
 if(a==='zg'){if(i.zg)delete i.zg;else{i.zg=today();addEv('zgl');toast('Zapisane. Tryb ochronny: limit 2 dziennie')}store();renderPlan()}
 if(a==='cpz')copy(obrona(i));
 if(a==='ask'){i.ask=1;renderPlan();const f=$('zl-'+i.id);f&&f.focus()}
-if(a==='sold'){const v=parseFloat($('zl-'+i.id).value);i.zl=v>0?Math.round(v):0;i.s=2;i.sd=today();delete i.ask;store();renderPlan()}
+if(a==='sold'){const v=parseFloat($('zl-'+i.id).value);i.zl=v>0?Math.round(v):0;i.s=2;i.sd=today();i.w=0;delete i.ask;store();renderPlan()}
 if(a==='ed'){editId=i.id;setMode(i.kind==='lot'?'lot':'item');setF(i.f);katTouched=true;$('save').textContent='Zapisz zmiany';go('v-new');toast('Popraw i kliknij „Napisz ogłoszenie”')}
 if(a==='del'){if(b.dataset.c){items=items.filter(x=>x!==i);store();renderPlan()}else{b.dataset.c=1;b.textContent='Na pewno?'}}});
 $('bk-c').onclick=()=>copy(JSON.stringify({v:2,items}));
@@ -900,12 +904,15 @@ const act=items.filter(i=>i.s<2&&i.kind==='item');
 if(act.length>=4){const nz=act.filter(i=>i.stan==='nzm'||i.stan==='nbm').length/act.length;if(nz>.5)add(15,'bad',`Nowe rzeczy to ${Math.round(nz*100)}% ogłoszeń.`,'Wystawiaj teraz głównie używane rzeczy, nowe pojedynczo i rzadko.');else if(nz>.3)add(7,'mid',`Nowe rzeczy to ${Math.round(nz*100)}% ogłoszeń.`,'Przeplataj nowe z używanymi.')}
 if(act.length>=5){const c={};act.forEach(i=>i.marka&&(c[i.marka]=(c[i.marka]||0)+1));const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(top&&top[1]/act.length>.5)add(8,'mid',`Ponad połowa ogłoszeń to ${cap(top[0])}.`,'Dorzuć rzeczy innych marek, tę wystawiaj wolniej.')}
 const grp={};act.forEach(i=>{const k=i.co+'|'+(i.marka||'');(grp[k]=grp[k]||new Set()).add(i.rozm||'')});const multi=Object.entries(grp).filter(([,v])=>v.size>1);
+const grpK={};act.forEach(i=>{const k=i.co+'|'+(i.marka||'');(grpK[k]=grpK[k]||new Set()).add(((i.f&&i.f['i-kolor'])||'').toLowerCase())});const multiK=Object.entries(grpK).filter(([k,v])=>v.size>1&&!multi.some(([m])=>m===k));
+if(multiK.length)add(15,'bad',`Ta sama rzecz w kilku kolorach: ${multiK.map(([k])=>cap(k.split('|')[0])).join(', ')}.`,'Zostaw jeden kolor w ogłoszeniach, resztę wystaw dużo później albo wcale.');
 if(multi.length)add(15,'bad',`Ta sama rzecz w kilku rozmiarach: ${multi.map(([k])=>cap(k.split('|')[0])).join(', ')}.`,'Zostaw jeden rozmiar w ogłoszeniach. Pozostałe wystaw dużo później albo wcale.');
 const lotsOn=items.filter(i=>i.kind==='lot'&&i.s===1).length;if(lotsOn>1)add(15,'bad',`${lotsOn} paczki resztek wystawione naraz.`,'Zostaw jedną, resztę wycofaj do czasu sprzedaży.');
 const scs=items.filter(i=>i.s<2&&i.sc!=null).map(i=>i.sc);if(scs.length){const av=Math.round(scs.reduce((a,b)=>a+b,0)/scs.length);if(av<70)add(10,'bad',`Średnia ocena twoich opisów: ${av}/100.`,'Otwórz w Planie te z niską oceną i popraw zgodnie z podpowiedziami.');else if(av<85)add(4,'mid',`Średnia ocena opisów: ${av}/100.`,'Kilka opisów można poprawić.')}
 if(act.length>=4){const own=act.filter(i=>i.od).length/act.length;if(own<.3)add(4,'mid',`Tylko ${Math.round(own*100)}% ogłoszeń ma twoje własne zdanie.`,'Dopisz w Edytuj jedno zdanie od siebie do kilku rzeczy.')}
 if(act.length>=3){const weak=act.filter(i=>i.f&&odpor(i.f,i.stan,i.od).n<4).length;if(weak/act.length>.4)add(8,'mid',`${weak} z ${act.length} ogłoszeń słabo broni się przy zgłoszeniu (brak twojego zdania, czasu używania albo śladów użytkowania).`,'W Planie kliknij Edytuj przy tych rzeczach i dopisz, jak długo używałeś i jedno zdanie od siebie.')}
 {const o=ochr(),E=evs().filter(e=>daysSince(e.d)<30);if(o)add(15,'bad',`Tryb ochronny: jeszcze ${o} dni. Był sygnał od Vinted albo konflikty.`,'Maksymalnie 2 rzeczy dziennie, tylko używane, żadnych paczek resztek. Nie kłóć się w wiadomościach.');else if(E.length)add(5,'mid',`W 30 dni zapisane sygnały: ${E.length}.`,'Zrób przegląd na zapas niżej i popraw słabe ogłoszenia.')}
+{const sp=items.filter(i=>i.s===2&&!i.w&&i.sd&&daysSince(i.sd)>=2);if(sp.length)add(10,'bad',`${sp.length} ${sp.length===1?'paczka czeka':'paczki czekają'} na wysyłkę od 2 dni albo dłużej.`,'Wyślij dziś. Spóźniona paczka to złość kupującego, a potem spór albo zgłoszenie.')}
 s=Math.max(0,Math.min(100,s));
 const st=s>=80?['Spokojnie','var(--ok)','Idziesz dobrze. Tak trzymaj.']:s>=60?['Uważaj','var(--warn)','Kilka rzeczy do poprawy, zrób je w pierwszej kolejności.']:['Ryzyko','var(--acc)','Zwolnij i popraw to, co niżej, zanim wystawisz coś nowego.'];
 return{s,st,R,stats:{td,per,sum7,max7,n30,z30,ny,zy,act:act.length}}};
@@ -976,7 +983,7 @@ const T2=[['Oszczędzaj czas: zniżki na zestawy','W ustawieniach Vinted włącz
 const tip=([b,p])=>`<div class="tip"><b>${esc(b)}</b><p>${esc(p)}</p></div>`;
 $('tips1').innerHTML=T1.map(tip).join('');$('tips2').innerHTML=T2.map(tip).join('');
 /* ===== ekran startowy, menu i aktualizacje ===== */
-const APP_VERSION='3.3';
+const APP_VERSION='3.4';
 const PWA=(location.protocol==='https:'&&location.hostname.endsWith('github.io'))||location.hostname==='localhost';
 $('ver').textContent='Wersja '+APP_VERSION;$('ver2').textContent='Wersja aplikacji: '+APP_VERSION+'. Aktualizacje pobierają się same przy uruchomieniu.';
 $('st-v').textContent='wersja '+APP_VERSION;
@@ -990,7 +997,7 @@ const todo=items.filter(i=>i.s===0).length,td=items.filter(i=>i.on===today()).le
 $('st-plan').textContent=todo?`${todo} do wystawienia`:'Pusty, dodaj rzeczy';
 const nd=todayList().a.length,ns=items.filter(i=>i.s===2&&!i.w).length,no=items.filter(longOn).length;
 $('st-dzis').textContent=nd?`${nd} na dziś, kopiuj i gotowe`:(todo?'Na dziś wystarczy':'Najpierw dodaj rzeczy');
-$('st-todo').textContent='Dziś: wystaw '+nd+' · wyślij '+ns+' · obniż '+no;pulsBtn();
+{const sp=items.filter(i=>i.s===2&&!i.w&&i.sd&&daysSince(i.sd)>=2).length;$('st-todo').textContent='Dziś: wystaw '+nd+' · wyślij '+ns+' · obniż '+no+(sp?' · '+sp+' spóźnione!':'')}pulsBtn();
 if(notes&&notes.length){T.n.innerHTML='<b>Nowe w wersji '+esc(ver)+'</b><ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';T.n.hidden=false}else T.n.hidden=true;
 T.s.textContent='';T.pb.hidden=true;T.m.hidden=false};
 T.m.addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(!b)return;T.el.hidden=true;go(b.dataset.go)});

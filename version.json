@@ -1,5 +1,5 @@
 {
- "version": "3.3",
+ "version": "3.4",
  "files": [
   "./",
   "index.html",
@@ -9,7 +9,9 @@
   "icons/icon-180.png"
  ],
  "notes": [
-  "Nick i profil: generator opisu profilu w twoim stylu, sprawdzanie opisu i lista kontrolna profilu.",
-  "Negocjuj: spokojne odpowiedzi na trudne sytuacje (za niska oferta, groźba zgłoszenia, płatność poza Vinted), żeby nikt nie odchodził zły i nie zgłaszał."
+  "Nowe ogłoszenie: pole „Zdjęcia moje, robione w domu”, bez niego ocena mocno spada.",
+  "Ta sama rzecz w kilku kolorach: ostrzeżenie w ocenie i w Pulsie.",
+  "Paczka czeka 2 dni: przypomnienie w Planie, w menu i w Pulsie.",
+  "Odwołanie: 6 miesięcy na odwołanie i prośba o konkretny powód decyzji."
  ]
 }

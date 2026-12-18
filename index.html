@@ -179,7 +179,7 @@ body.mo>header,body.mo>main,body.mo>nav{display:none}
 <button data-go="v-plan" type="button">Plan<small id="st-plan">na dziś</small></button>
 <button data-go="v-neg" type="button">Negocjuj<small>Oferty i oszustwa</small></button>
 <button data-go="v-buy" type="button">Kupuję<small>Okazje i pytania</small></button>
-<button data-go="v-nick" type="button">Nick<small>Generator nicków</small></button>
+<button data-go="v-nick" type="button">Nick i profil<small>Nick, opis profilu, lista kontrolna</small></button>
 <button data-go="v-odp" type="button">Odpowiedzi<small>Dla kupujących</small></button>
 <button data-go="v-tips" type="button">Porady<small>Jak nie dostać bana</small></button>
 </div>
@@ -340,6 +340,18 @@ kubek ikea"></textarea>
 <h2>Sprawdź swój pomysł</h2>
 <input id="n-moj" placeholder="wpisz nick" autocomplete="off" autocapitalize="off">
 <div id="n-ocena"></div>
+<h2>Opis profilu</h2>
+<p class="hint">Kto chce zgłosić, najpierw patrzy na profil. Ma od razu widzieć zwykłą osobę, która robi porządki.</p>
+<div class="row"><div><label for="pr-co">Co sprzedajesz</label><select id="pr-co"><option value="ub">Ubrania</option><option value="ubb">Ubrania i buty</option><option value="dom">Ubrania i rzeczy z domu</option><option value="mix">Różne rzeczy z domu</option></select></div>
+<div><label for="pr-wys">Wysyłka</label><select id="pr-wys"><option value="1">W 1–2 dni</option><option value="2">W 2–3 dni</option><option value="3">Zwykle w tygodniu</option></select></div></div>
+<div class="chk"><label><input type="checkbox" id="pr-wiecz"> Odpisuję głównie wieczorami</label><label><input type="checkbox" id="pr-dym" checked> Dom bez dymu</label></div>
+<button class="btn" id="pr-go" type="button">Napisz opis profilu</button>
+<div id="pr-r"></div>
+<h2>Sprawdź profil</h2>
+<textarea id="pr-t" rows="3" placeholder="Wklej swój obecny opis profilu"></textarea>
+<button class="btn alt" id="pr-sp" type="button">Sprawdź opis</button>
+<div id="pr-o"></div>
+<div class="tip" style="margin-top:10px"><b>Lista kontrolna profilu</b><ul style="margin:6px 0 0;padding-left:18px"><li>Zdjęcie profilowe: ty, zwierzak albo widok, bez logo i napisów.</li><li>Nick bez słów shop, store, outlet, hurt.</li><li>Opis krótki, od siebie, bez cennika, linków, Instagrama i numeru telefonu.</li><li>Konto potwierdzone mailem i telefonem.</li><li>Miasto ustawione, to wygląda naturalnie.</li><li>Oceny zbierasz spokojnie, każda sprzedaż bez sporu to plus.</li></ul></div>
 </section>
 
 <!-- ODPOWIEDZI -->
@@ -361,6 +373,13 @@ kubek ikea"></textarea>
 <div class="chk"><label><input type="checkbox" id="ns-kilka"> Kupuje kilka rzeczy</label><label><input type="checkbox" id="ns-nowy"> Nowe konto, 0 ocen</label></div>
 <button class="btn" id="ns-go" type="button">Co odpisać?</button>
 <div id="ns-r"></div>
+<h2>Spokojne odpowiedzi</h2>
+<p class="hint">Złośliwe zgłoszenia najczęściej robią osoby, którym ktoś odmówił albo nie odpisał. Tu masz grzeczną odpowiedź na trudne sytuacje.</p>
+<label for="sp-k">Sytuacja</label>
+<select id="sp-k"><option value="nisko">Oferta dużo za niska</option><option value="ilo">Pyta „ile najniżej?”</option><option value="znowu">Kolejny raz prosi o niższą cenę</option><option value="pozno">Odpisuję z opóźnieniem</option><option value="zlosc">Ktoś jest niemiły albo roszczeniowy</option><option value="grozi">Grozi zgłoszeniem, jeśli nie obniżę</option><option value="poza">Chce zapłacić poza Vinted</option><option value="rezerw">Prosi o rezerwację na długo</option></select>
+<button class="btn alt" id="sp-go" type="button">Daj odpowiedź</button>
+<div id="sp-r"></div>
+<div class="tip" style="margin-top:10px"><b>Zasady, które chronią przed zgłoszeniami</b><ul style="margin:6px 0 0;padding-left:18px"><li>Odpisuj w ciągu dnia, nawet krótko. Brak odpowiedzi złości.</li><li>Nie odmawiaj samym „nie”. Zawsze daj kontrofertę albo podziękuj.</li><li>Nie kłóć się i nie tłumacz w kółko. Jedna spokojna wiadomość wystarczy.</li><li>Na groźby i szantaż nie ulegaj. Odpisz raz spokojnie, potem zablokuj, zgłoś przez profil i zapisz w Pulsie „Ktoś mnie nęka”.</li><li>Wszystko tylko przez Vinted, nigdy poza.</li></ul></div>
 </div>
 <div id="ng-buy" hidden>
 <h2>Chcę coś kupić taniej</h2>
@@ -826,6 +845,30 @@ $('sz-l').addEventListener('click',e=>{const b=e.target.closest('button[data-sz]
 
 
 /* ===== puls konta ===== */
+/* ===== profil i spokojne odpowiedzi ===== */
+const PRCO={ub:'swoje ubrania',ubb:'swoje ubrania i buty',dom:'swoje ubrania i trochę rzeczy z domu',mix:'różne swoje rzeczy z domu'};
+const PRW={'1':'Wysyłam zwykle w 1–2 dni.','2':'Wysyłam w 2–3 dni.','3':'Wysyłam zwykle w ciągu tygodnia, jak tylko ogarnę.'};
+$('pr-go').onclick=()=>{const co=PRCO[$('pr-co').value];
+const a=fresh('pr1',[`Hej, robię porządki w szafie i sprzedaję ${co}.`,`Cześć, sprzedaję ${co}, których już nie używam.`,`Hej, czyszczę szafę, także sprzedaję ${co}.`,`Dobra, porządki w domu, więc sprzedaję ${co}.`]);
+const b=fresh('pr2',['Wszystko z mojego domu, opisuję uczciwie, z wadami jeśli są.','Rzeczy używane przeze mnie, wszystko opisane tak, jak jest.','Wszystko moje, normalnie noszone, wady zawsze piszę w opisie.']);
+const c=PRW[$('pr-wys').value];const d=$('pr-wiecz').checked?' Odpisuję głównie wieczorami, także spokojnie.':'';const e=$('pr-dym').checked?' Dom bez dymu.':'';
+const f=fresh('pr3',['Jak coś, pytaj śmiało.','Jak masz pytania, pisz.','Jak coś, to pisz, odpiszę.']);
+const t=`${a} ${b} ${c}${d}${e} ${f}`;$('pr-r').innerHTML=`<div class="out"><p class="d">${esc(t)}</p></div><div class="btns"><button class="btn alt" id="pr-cp" type="button">Kopiuj opis profilu</button></div><p class="hint">Wklejasz w Vinted: Profil, Ustawienia, Szczegóły profilu, O mnie.</p>`;$('pr-cp').onclick=()=>copy(t)};
+const PRBAD=[[/sklep|shop|store|outlet|butik/i,'słowo kojarzone ze sklepem'],[/hurt|hurtow|ilość|ilosc|dostępne rozmiary|dostepne rozmiary|kolekcj|asortyment|dostaw[ay]|nowości|nowosci/i,'język sprzedawcy'],[/instagram|insta|facebook|fb\.|tiktok|www\.|http|\.pl\b|\.com\b/i,'link albo inny portal'],[/\d{3}[ -]?\d{3}[ -]?\d{3}|whats ?app|telegram|blik|przelew/i,'kontakt albo płatność poza Vinted'],[/faktur|paragon|firma|fv\b|nip/i,'słowa firmowe'],[/rabat|promocj|kod |zniżk|znizk|-\d+ ?%|wyprzedaż|wyprzedaz/i,'promocje jak w sklepie'],[/!{2,}|[\u{1F300}-\u{1FAFF}]/u,'wykrzykniki albo emotki jak w reklamie']];
+$('pr-sp').onclick=()=>{const t=$('pr-t').value.trim();if(!t){$('pr-o').innerHTML='<div class="warn mid">Wklej opis profilu.</div>';return}const z=PRBAD.filter(([r])=>r.test(t));
+$('pr-o').innerHTML=z.length?`<div class="warn bad"><b>Do poprawy:</b><ul>${z.map(([,m])=>'<li>'+esc(m)+'</li>').join('')}</ul>Najprościej: kliknij wyżej „Napisz opis profilu” i podmień.</div>`:`<div class="warn good">Wygląda jak zwykła osoba. ${t.length>300?'Możesz go jeszcze skrócić.':''}</div>`};
+$('sp-go').onclick=()=>{const k=$('sp-k').value,c=+$('ns-c').value,mn=+$('ns-min').value||(c?r1(c*.85):0),kw=c?Math.max(mn,r1(c*.9)):0;
+const M={nisko:[c?`Dzięki za ofertę, ale to za mało. Za ${kw} zł mogę dać, jak coś.`:'Dzięki za ofertę, ale to trochę za mało. Mogę trochę zejść, zaproponuj coś bliżej ceny.',c?`Słuchaj, za tyle nie dam rady, ale ${kw} zł będzie okej.`:'Za tyle nie dam rady, ale trochę mogę zejść, napisz.'],
+ilo:[c?`Mogę zejść do ${kw} zł, wiadomo, rzecz jest w dobrym stanie.`:'Trochę mogę zejść, zaproponuj swoją cenę przez ofertę.',c?`Dobra, ${kw} zł i jest twoje.`:'Zaproponuj przez ofertę, zobaczę.'],
+znowu:[c?`Rozumiem, ale ${kw} zł to już naprawdę najniżej. Jak nie pasuje, to spoko, bez problemu.`:'Rozumiem, ale niżej już nie zejdę. Jak nie pasuje, to spoko, bez problemu.','Słuchaj, taniej już nie dam rady. Ale dzięki za zainteresowanie.'],
+pozno:['Sorki, że dopiero teraz, nie miałem jak zajrzeć. Dalej aktualne.','Hej, przepraszam za opóźnienie. Jak coś, dalej aktualne.'],
+zlosc:['Rozumiem. Rzecz jest opisana tak, jak jest, z wadami na zdjęciach. Jak nie pasuje, to nie ma problemu.','Okej, rozumiem. Wszystko jest w opisie i na zdjęciach, także spokojnie, jak nie pasuje, to żaden problem.'],
+grozi:['Wszystko jest zgodnie z zasadami Vinted, to moje prywatne rzeczy. Cena zostaje, jak nie pasuje, to spoko. Pozdrawiam.','Rozumiem, ale cena zostaje. To moje rzeczy, wszystko zgodnie z zasadami. Miłego dnia.'],
+poza:['Wolę normalnie przez Vinted, tak jest bezpieczniej dla nas obu. Kup przez przycisk, wtedy od razu wysyłam.','Tylko przez Vinted, wtedy jesteśmy oboje chronieni. Jak coś, kupuj normalnie przez aplikację.'],
+rezerw:['Mogę potrzymać do jutra, potem już normalnie. Daj znać.','Do jutra mogę zarezerwować, dłużej niestety nie, bo inni też pytają.']};
+let t=fresh('sp-'+k,M[k]);t=t.replace('nie miałem',g('nie miałem','nie miałam'));
+const extra=k==='grozi'?'<div class="warn mid">Po tej wiadomości nie odpisuj dalej. Zablokuj tę osobę, zgłoś przez jej profil i zapisz w Pulsie „Ktoś mnie nęka”.</div>':k==='zlosc'?'<div class="warn mid">Jedna wiadomość i koniec rozmowy. Nie tłumacz się w kółko.</div>':'';
+$('sp-r').innerHTML=`<div class="out"><p class="d">${esc(t)}</p></div>${extra}<div class="btns"><button class="btn alt" id="sp-cp" type="button">Kopiuj</button></div>`;$('sp-cp').onclick=()=>copy(t)};
 /* ===== zgłoszenia: dziennik, tryb ochronny, obrona ===== */
 const EVN={zgl:'Vinted zgłosił albo ukrył ogłoszenie',ostrz:'Ostrzeżenie od Vinted',wer:'Prośba o weryfikację',konf:'Konflikt z kupującym',nek:'Ktoś mnie nęka'};
 const evs=()=>ls.get('vg-ev',[]);
@@ -933,7 +976,7 @@ const T2=[['Oszczędzaj czas: zniżki na zestawy','W ustawieniach Vinted włącz
 const tip=([b,p])=>`<div class="tip"><b>${esc(b)}</b><p>${esc(p)}</p></div>`;
 $('tips1').innerHTML=T1.map(tip).join('');$('tips2').innerHTML=T2.map(tip).join('');
 /* ===== ekran startowy, menu i aktualizacje ===== */
-const APP_VERSION='3.2';
+const APP_VERSION='3.3';
 const PWA=(location.protocol==='https:'&&location.hostname.endsWith('github.io'))||location.hostname==='localhost';
 $('ver').textContent='Wersja '+APP_VERSION;$('ver2').textContent='Wersja aplikacji: '+APP_VERSION+'. Aktualizacje pobierają się same przy uruchomieniu.';
 $('st-v').textContent='wersja '+APP_VERSION;

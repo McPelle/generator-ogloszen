@@ -1,5 +1,5 @@
 {
- "version": "3.2",
+ "version": "3.3",
  "files": [
   "./",
   "index.html",
@@ -9,8 +9,7 @@
   "icons/icon-180.png"
  ],
  "notes": [
-  "W Planie przy wystawionej rzeczy: „Zgłosili / ukryli” daje gotowe wyjaśnienie do Vinted, że to twoja prywatna rzecz.",
-  "Tryb ochronny na 14 dni po sygnale od Vinted: limit 2 rzeczy dziennie.",
-  "Puls: dziennik sygnałów i „Przegląd na zapas”, czyli ogłoszenia do poprawy, zanim ktoś je zgłosi."
+  "Nick i profil: generator opisu profilu w twoim stylu, sprawdzanie opisu i lista kontrolna profilu.",
+  "Negocjuj: spokojne odpowiedzi na trudne sytuacje (za niska oferta, groźba zgłoszenia, płatność poza Vinted), żeby nikt nie odchodził zły i nie zgłaszał."
  ]
 }

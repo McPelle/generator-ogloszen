@@ -1,5 +1,5 @@
 {
- "version": "3.4",
+ "version": "3.5",
  "files": [
   "./",
   "index.html",
@@ -9,9 +9,8 @@
   "icons/icon-180.png"
  ],
  "notes": [
-  "Nowe ogłoszenie: pole „Zdjęcia moje, robione w domu”, bez niego ocena mocno spada.",
-  "Ta sama rzecz w kilku kolorach: ostrzeżenie w ocenie i w Pulsie.",
-  "Paczka czeka 2 dni: przypomnienie w Planie, w menu i w Pulsie.",
-  "Odwołanie: 6 miesięcy na odwołanie i prośba o konkretny powód decyzji."
+  "Teczka na wypadek zgłoszenia: skąd masz rzecz, stare zdjęcie, paragon. Wchodzi do wyjaśnienia dla Vinted, nie do opisu.",
+  "Puls pilnuje dni przerwy: wystawianie codziennie wygląda jak sklep.",
+  "Wiszą długo: obniżaj cenę zamiast usuwać i wystawiać od nowa."
  ]
 }

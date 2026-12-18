@@ -1,10 +1,5 @@
-{"version":"5.1","notes":[
-"Wykrywa ponowne wystawienie usuniętego ogłoszenia i drugą identyczną rzecz zaraz po sprzedaży.",
-"Ostrzega przed masowym kasowaniem wystawionych ogłoszeń (też w Pulsie).",
-"Dziś: na górze przypomnienie o paczkach do nadania i terminie 5 dni roboczych.",
-"Paczka resztek wisi 3 tygodnie: podpowiedź, żeby sprzedać ją poza Vinted, i przycisk „Tekst na OLX”.",
-"Po wysyłce przypomnienie, żeby ocenić kupującego (wzajemne oceny bronią konta).",
-"Obniżka poza sezonem wymaga potwierdzenia: lepiej poczekać na sezon.",
-"Plan: wystawione od najdłużej wiszących.",
-"Wykrywacz oszustw rozpoznaje fałszywe wiadomości „od Vinted” o weryfikacji albo blokadzie konta.",
-"Porady: bez masowego lajkowania, fałszywe wiadomości od „Vinted”, ponowne wystawianie."]}
+{"version":"5.2","notes":[
+"Generator łapie niezgodny stan: „nowy”, a w opisie ślady używania, albo „bardzo dobry” z wadami. To częsty powód sporu i zgłoszeń.",
+"Dziś: gdy limit wyczerpany, widzisz, co wystawisz jutro, i czy jutro jest dzień przerwy.",
+"Plan: wystawione, sprzedane i zarobek w tym miesiącu.",
+"Porady: jak zabezpieczyć konto (weryfikacja dwuetapowa, silne hasło)."]}

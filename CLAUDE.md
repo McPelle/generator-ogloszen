@@ -6,6 +6,9 @@ Każdą funkcję oceniamy pod tym kątem: czy zmniejsza ryzyko, że prawdziwa pr
 
 Granica: aplikacja pomaga, żeby uczciwe ogłoszenia wyglądały na to, czym są. Nie ukrywa towaru, nie rozbija hurtu na wiele ogłoszeń, nie pomaga w drugim koncie ani w obchodzeniu blokad. To też chroni konto.
 
+## Stan konta użytkownika (grudzień 2026)
+Konto na Vinted ma już 2 ostrzeżenia z czasową blokadą (po ok. 7 dni) za rzekomą sprzedaż komercyjną. Trzecie może oznaczać ban na stałe. Każda funkcja ma zakładać tryb „Konto na krawędzi” (4.6): najostrzejsze limity, tylko używane rzeczy, resztki z remontu poza Vinted.
+
 ## Sposób pracy
 - Oszczędnie i szybko: tylu agentów, ilu trzeba, łatki wydawane od razu.
 - Wszystko po polsku.

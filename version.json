@@ -1,1 +1,16 @@
-{"version":"3.1","files":["./","index.html","manifest.json","icons/icon-192.png","icons/icon-512.png","icons/icon-180.png"],"notes":["Twarda blokada dziennego limitu: drugie potwierdzenie przed wystawieniem ponad limit","Gdy ktoś to zgłosi: przy każdym ogłoszeniu 5 punktów, które bronią przy zgłoszeniu","Puls konta pilnuje też odporności na zgłoszenia","Odwołanie uzupełnia się samo danymi z planu","Porada: jak się zachować przy zgłoszeniach"]}
+{
+ "version": "3.2",
+ "files": [
+  "./",
+  "index.html",
+  "manifest.json",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/icon-180.png"
+ ],
+ "notes": [
+  "W Planie przy wystawionej rzeczy: „Zgłosili / ukryli” daje gotowe wyjaśnienie do Vinted, że to twoja prywatna rzecz.",
+  "Tryb ochronny na 14 dni po sygnale od Vinted: limit 2 rzeczy dziennie.",
+  "Puls: dziennik sygnałów i „Przegląd na zapas”, czyli ogłoszenia do poprawy, zanim ktoś je zgłosi."
+ ]
+}

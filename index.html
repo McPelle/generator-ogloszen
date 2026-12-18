@@ -624,7 +624,7 @@ if(r.kind==='lot'){
 if(o.some(i=>i.kind==='lot'&&i.s<2&&sim(i.t,r.t)>.6))add(20,'taka paczka już czeka w planie; nie dubluj');
 const sold=items.filter(i=>i.s===2&&i.kind==='item').length;if(sold<3)add(10,'najpierw sprzedaj kilka zwykłych rzeczy, a paczki resztek później','mid');
 }
-const per=+$('p-dzien').value,td=items.filter(i=>i.on===today()).length;
+const per=limitDzis(),td=items.filter(i=>i.on===today()).length;
 if(td>=per)out.push(['mid',`dziś ${g('wystawiłeś','wystawiłaś')} już ${td}; tę rzecz wystaw jutro`]);
 s=Math.max(0,Math.min(100,s));
 return{s,out};
@@ -666,11 +666,12 @@ const card=(i,pre='')=>`<div class="item"><div class="top"><div><b>${pre}${esc(i
 <button data-a="cp" data-id="${i.id}" type="button">Kopiuj opis</button>
 ${i.s===0?`<button data-a="next" data-id="${i.id}" type="button">Wystawiłem</button>`:''}
 ${i.s===1&&!i.ask?`<button data-a="ask" data-id="${i.id}" type="button">Sprzedane</button>`:''}
+${i.s===1?`<button data-a="zg" data-id="${i.id}" type="button">${i.zg?'Schowaj wyjaśnienie':'Zgłosili / ukryli'}</button>`:''}
 ${i.s===2&&!i.w?`<button data-a="ship" data-id="${i.id}" type="button">Wysłane</button>`:''}
 ${i.drop?`<button data-a="drop" data-id="${i.id}" type="button">${i.c?'Obniżyłem do '+r5(i.c*.9)+' zł':'Obniżyłem'}</button>`:''}
 ${i.s<2&&i.f?`<button data-a="ed" data-id="${i.id}" type="button">Edytuj</button>`:''}
 <button data-a="del" data-id="${i.id}" type="button">Usuń</button></div>
-${i.ask?`<div class="acts"><input id="zl-${i.id}" type="number" inputmode="numeric" placeholder="Za ile, zł" aria-label="Za ile sprzedane"><button data-a="sold" data-id="${i.id}" type="button">Zapisz</button></div>`:''}</div>`;
+${i.ask?`<div class="acts"><input id="zl-${i.id}" type="number" inputmode="numeric" placeholder="Za ile, zł" aria-label="Za ile sprzedane"><button data-a="sold" data-id="${i.id}" type="button">Zapisz</button></div>`:''}${i.zg&&i.s===1?`<div class="tip" style="margin-top:8px"><b>Wyjaśnienie do Vinted</b><p style="font-size:14px">Wyślij przez Pomoc w aplikacji Vinted, spokojnie, raz. Nie usuwaj ogłoszenia i nie wystawiaj go od nowa. Tryb ochronny włączony na 14 dni.</p></div><div class="out" style="margin-top:6px"><p class="d">${esc(obrona(i))}</p></div><div class="acts"><button data-a="cpz" data-id="${i.id}" type="button">Kopiuj wyjaśnienie</button></div>`:''}</div>`;
 const renderStats=()=>{
 const y=String(new Date().getFullYear()),ys=items.filter(i=>i.s===2&&(i.sd||'').startsWith(y)),n=ys.length,zl=ys.reduce((a,i)=>a+(+i.zl||0),0);
 const bar=(v,max,lab,txt)=>`<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${lab}</span><b>${txt}</b></div><div style="height:10px;background:var(--line);border-radius:99px;margin-top:4px"><div style="height:100%;width:${Math.min(100,v/max*100)}%;background:${v>=max?'var(--acc)':'var(--ok)'};border-radius:99px"></div></div></div>`;
@@ -684,7 +685,7 @@ const grp={};act.forEach(i=>{const k=i.co+'|'+(i.marka||'');(grp[k]=grp[k]||new 
 $('mix').innerHTML=w.length?'<div class="warn bad"><ul>'+w.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':''};
 const renderPlan=()=>{
 renderStats();
-const per=+$('p-dzien').value,t=today(),q=$('p-q').value.trim().toLowerCase();
+const per=limitDzis(),t=today(),q=$('p-q').value.trim().toLowerCase();
 const all=items,todoA=all.filter(i=>i.s===0&&i.kind!=='lot'),lots=all.filter(i=>i.s===0&&i.kind==='lot'),lotOn=all.some(i=>i.kind==='lot'&&i.s===1),on=all.filter(i=>i.s===1),sold=all.filter(i=>i.s===2);
 $('k-todo').textContent=todoA.length+lots.length;$('k-on').textContent=on.length;$('k-sold').textContent=sold.length;
 const doneToday=all.filter(i=>i.on===t).length,left=Math.max(0,per-doneToday);
@@ -706,7 +707,9 @@ $('plan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 if(a==='cp')copy(i.d);
 if(a==='ship'){i.w=1;store();renderPlan();toast('Odhaczone')}
 if(a==='drop'){if(i.c)i.c=r5(i.c*.9);i.dr=today();store();renderPlan();toast('Zapisane')}
-if(a==='next'){if(i.kind==='lot'&&items.some(x=>x.kind==='lot'&&x.s===1)){toast('Najpierw sprzedaj wystawioną paczkę');return}if(items.filter(x=>x.on===today()).length>=+$('p-dzien').value&&!b.dataset.c){b.dataset.c=1;b.textContent='Limit na dziś! Na pewno?';b.style.borderColor='var(--acc)';b.style.color='var(--acc)';toast('Dzienny limit osiągnięty, lepiej jutro');return}i.on=today();i.s=1;if(items.filter(x=>x.on===today()).length>+$('p-dzien').value)toast('Uwaga: dziś już ponad limit');store();renderPlan()}
+if(a==='next'){if(i.kind==='lot'&&items.some(x=>x.kind==='lot'&&x.s===1)){toast('Najpierw sprzedaj wystawioną paczkę');return}if(items.filter(x=>x.on===today()).length>=limitDzis()&&!b.dataset.c){b.dataset.c=1;b.textContent='Limit na dziś! Na pewno?';b.style.borderColor='var(--acc)';b.style.color='var(--acc)';toast('Dzienny limit osiągnięty, lepiej jutro');return}i.on=today();i.s=1;if(items.filter(x=>x.on===today()).length>limitDzis())toast('Uwaga: dziś już ponad limit');store();renderPlan()}
+if(a==='zg'){if(i.zg)delete i.zg;else{i.zg=today();addEv('zgl');toast('Zapisane. Tryb ochronny: limit 2 dziennie')}store();renderPlan()}
+if(a==='cpz')copy(obrona(i));
 if(a==='ask'){i.ask=1;renderPlan();const f=$('zl-'+i.id);f&&f.focus()}
 if(a==='sold'){const v=parseFloat($('zl-'+i.id).value);i.zl=v>0?Math.round(v):0;i.s=2;i.sd=today();delete i.ask;store();renderPlan()}
 if(a==='ed'){editId=i.id;setMode(i.kind==='lot'?'lot':'item');setF(i.f);katTouched=true;$('save').textContent='Zapisz zmiany';go('v-new');toast('Popraw i kliknij „Napisz ogłoszenie”')}
@@ -725,7 +728,7 @@ $('cp-all').onclick=()=>cur&&copy(cur.t+'\n\n'+cur.d);
 
 /* ===== wystawiam dziś ===== */
 let dzSkip=[];
-const todayList=()=>{const per=+$('p-dzien').value,left=Math.max(0,per-items.filter(i=>i.on===today()).length);
+const todayList=()=>{const per=limitDzis(),left=Math.max(0,per-items.filter(i=>i.on===today()).length);
 const a=items.filter(i=>i.s===0&&i.kind!=='lot'&&!dzSkip.includes(i.id)).slice(0,left);
 if(a.length<left&&!items.some(i=>i.kind==='lot'&&i.s===1)){const l=items.find(i=>i.s===0&&i.kind==='lot'&&!dzSkip.includes(i.id));if(l&&items.filter(i=>i.s===2&&i.kind==='item').length>=3)a.push(l)}
 return{a,left}};
@@ -823,7 +826,20 @@ $('sz-l').addEventListener('click',e=>{const b=e.target.closest('button[data-sz]
 
 
 /* ===== puls konta ===== */
-const puls=()=>{const t=today(),per=+$('p-dzien').value,R=[];let s=100;
+/* ===== zgłoszenia: dziennik, tryb ochronny, obrona ===== */
+const EVN={zgl:'Vinted zgłosił albo ukrył ogłoszenie',ostrz:'Ostrzeżenie od Vinted',wer:'Prośba o weryfikację',konf:'Konflikt z kupującym',nek:'Ktoś mnie nęka'};
+const evs=()=>ls.get('vg-ev',[]);
+const ochr=()=>{const E=evs().filter(e=>daysSince(e.d)<14);const pow=E.filter(e=>['zgl','ostrz','wer'].includes(e.t));const k=E.filter(e=>e.t==='konf'||e.t==='nek');if(!pow.length&&k.length<2)return null;const d0=[...pow,...k].map(e=>e.d).sort().pop();return 14-daysSince(d0)};
+const limitDzis=()=>{const p=+$('p-dzien').value;return ochr()?Math.min(2,p):p};
+const ILE2={kilka:'kilka razy',sezon:'przez jeden sezon',rok:'około roku',lata:'dwa, trzy lata',dlugo:'kilka lat'};
+const CZE={maly:'zrobił się za mały',duzy:'jest za duży',szafa:'robię porządki w szafie',nie:'już tego nie używam',styl:'zmieniłem styl',prezent:'to był nietrafiony prezent',dom:'się przeprowadzam'};
+const obrona=i=>{const f=i.f||{},lot=i.kind==='lot';let b;
+if(lot)b=`To jedna paczka resztek, które zostały mi po remoncie w domu. Nie handluję tym i niczego nie dokupuję, chcę tylko odzyskać część pieniędzy i zrobić miejsce. Wystawiam to jako jedno ogłoszenie, uczciwie opisane.`;
+else{const ile=ILE2[f['i-ile']],cz=CZE[f['i-czemu']]||'już tego nie potrzebuję',wady=f['i-wady'];
+b=`To moja prywatna rzecz${ile?`, ${g('używałem','używałam')} jej ${ile}`:''}. Sprzedaję, bo ${cz.replace('zmieniłem',g('zmieniłem','zmieniłam'))}.${wady?` Ma ślady użytkowania (${wady}), widać je na zdjęciach.`:i.stan!=='nzm'&&i.stan!=='nbm'?' Na zdjęciach widać, że była używana.':''}${i.od?` ${i.od}`:''}`}
+return`Dzień dobry,\nmoje ogłoszenie „${i.t}” zostało zgłoszone albo ukryte jako sprzedaż komercyjna. ${b} Zdjęcia robię sam w domu. Jestem osobą prywatną, nie prowadzę firmy i nie kupuję rzeczy na odsprzedaż. Mogę dosłać dodatkowe zdjęcia. Proszę o ponowne sprawdzenie ogłoszenia.\nPozdrawiam\nNazwa użytkownika`};
+const addEv=t=>{const E=evs();E.push({t,d:today()});ls.set('vg-ev',E.slice(-50))};
+const puls=()=>{const t=today(),per=limitDzis(),R=[];let s=100;
 const add=(p,lvl,msg,rada)=>{s-=p;R.push({lvl,msg,rada})};
 const byDay={};items.forEach(i=>{if(i.on)byDay[i.on]=(byDay[i.on]||0)+1});
 const last7=Object.entries(byDay).filter(([d])=>daysSince(d)<7),sum7=last7.reduce((a,[,n])=>a+n,0),max7=last7.reduce((a,[,n])=>Math.max(a,n),0),over=last7.filter(([,n])=>n>per).length;
@@ -846,9 +862,11 @@ const lotsOn=items.filter(i=>i.kind==='lot'&&i.s===1).length;if(lotsOn>1)add(15,
 const scs=items.filter(i=>i.s<2&&i.sc!=null).map(i=>i.sc);if(scs.length){const av=Math.round(scs.reduce((a,b)=>a+b,0)/scs.length);if(av<70)add(10,'bad',`Średnia ocena twoich opisów: ${av}/100.`,'Otwórz w Planie te z niską oceną i popraw zgodnie z podpowiedziami.');else if(av<85)add(4,'mid',`Średnia ocena opisów: ${av}/100.`,'Kilka opisów można poprawić.')}
 if(act.length>=4){const own=act.filter(i=>i.od).length/act.length;if(own<.3)add(4,'mid',`Tylko ${Math.round(own*100)}% ogłoszeń ma twoje własne zdanie.`,'Dopisz w Edytuj jedno zdanie od siebie do kilku rzeczy.')}
 if(act.length>=3){const weak=act.filter(i=>i.f&&odpor(i.f,i.stan,i.od).n<4).length;if(weak/act.length>.4)add(8,'mid',`${weak} z ${act.length} ogłoszeń słabo broni się przy zgłoszeniu (brak twojego zdania, czasu używania albo śladów użytkowania).`,'W Planie kliknij Edytuj przy tych rzeczach i dopisz, jak długo używałeś i jedno zdanie od siebie.')}
+{const o=ochr(),E=evs().filter(e=>daysSince(e.d)<30);if(o)add(15,'bad',`Tryb ochronny: jeszcze ${o} dni. Był sygnał od Vinted albo konflikty.`,'Maksymalnie 2 rzeczy dziennie, tylko używane, żadnych paczek resztek. Nie kłóć się w wiadomościach.');else if(E.length)add(5,'mid',`W 30 dni zapisane sygnały: ${E.length}.`,'Zrób przegląd na zapas niżej i popraw słabe ogłoszenia.')}
 s=Math.max(0,Math.min(100,s));
 const st=s>=80?['Spokojnie','var(--ok)','Idziesz dobrze. Tak trzymaj.']:s>=60?['Uważaj','var(--warn)','Kilka rzeczy do poprawy, zrób je w pierwszej kolejności.']:['Ryzyko','var(--acc)','Zwolnij i popraw to, co niżej, zanim wystawisz coś nowego.'];
 return{s,st,R,stats:{td,per,sum7,max7,n30,z30,ny,zy,act:act.length}}};
+const rv=()=>{const w=items.filter(i=>i.s<2&&i.kind==='item'&&odpor(i.f,i.stan,i.od).n<5);return`<h2>Przegląd na zapas</h2>${w.length?`<p class="hint" style="margin:0 0 8px">Te ogłoszenia słabiej bronią się przy zgłoszeniu. Popraw je, zanim ktoś zgłosi.</p>`+w.map(i=>{const o=odpor(i.f,i.stan,i.od);return`<div class="item"><div class="top"><div><b>${esc(i.t)}</b><small>${o.n}/5, brakuje: ${esc(o.L.filter(x=>!x[0]).map(x=>x[1].toLowerCase()).join(', '))}</small></div></div><div class="acts">${i.f?`<button data-pe="${i.id}" type="button">Popraw</button>`:''}</div></div>`}).join(''):'<div class="warn good">Wszystkie ogłoszenia mają 5/5. Przy zgłoszeniu masz się czym bronić.</div>'}`};
 const renderPuls=()=>{const P=puls(),[lab,col,txt]=P.st,S=P.stats;
 const bad=P.R.filter(r=>r.lvl==='bad'),mid=P.R.filter(r=>r.lvl==='mid');
 const todo=[...bad,...mid].slice(0,3);
@@ -856,9 +874,16 @@ $('pl').innerHTML=`<div class="score"><b style="color:${col}">${P.s}</b><div sty
 <div class="kpi" style="margin-top:12px"><div><b>${S.td}/${S.per}</b><span>dziś wystawione</span></div><div><b>${S.sum7}</b><span>w 7 dni</span></div><div><b>${S.n30}</b><span>sprzedaży w 30 dni</span></div></div>
 ${todo.length?'<h2>Co zrobić teraz</h2>'+todo.map((r,i)=>`<div class="tip"><b>${i+1}. ${esc(r.rada)}</b><p>${esc(r.msg)}</p></div>`).join(''):'<div class="warn good">Nic do poprawy. Wystawiaj według planu, kilka rzeczy dziennie.</div>'}
 ${P.R.length>3?'<h2>Wszystko, co widzę</h2><div class="warn mid"><ul>'+P.R.map(r=>'<li>'+esc(r.msg)+'</li>').join('')+'</ul></div>':''}
+${rv()}
+<h2>Dziennik sygnałów</h2><p class="hint" style="margin:0 0 8px">Coś się stało? Kliknij. Po poważnym sygnale włączy się tryb ochronny na 14 dni.</p>
+<div class="acts">${Object.entries(EVN).map(([k,v])=>`<button data-ev="${k}" type="button">${v}</button>`).join('')}</div>
+${evs().length?'<div class="warn mid" style="margin-top:8px"><ul>'+evs().slice(-5).reverse().map(e=>`<li>${esc(e.d)}: ${esc(EVN[e.t])}</li>`).join('')+'</ul></div>':''}
 <h2>Jak sprzedawać bezpiecznie</h2>
 <div class="tip"><p>Kilka rzeczy dziennie, 1–2 dni przerwy w tygodniu. Głównie rzeczy używane, każda opisana inaczej, z twoim zdaniem i własnymi zdjęciami. Jedna rzecz w jednym rozmiarze. Resztki tylko jako jedna paczka naraz. Wszystko przez Vinted, jedno konto.</p></div>
 <p class="hint">Puls ocenia na podstawie tego, co wiadomo publicznie o zasadach Vinted. To pomoc, nie gwarancja: ostatecznie decyduje Vinted.</p>`};
+$('pl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.dataset.ev){addEv(b.dataset.ev);renderPuls();toast(ochr()?'Zapisane. Tryb ochronny: limit 2 dziennie':'Zapisane')}
+if(b.dataset.pe){const i=items.find(x=>x.id==b.dataset.pe);if(i&&i.f){editId=i.id;setMode('item');setF(i.f);katTouched=true;$('save').textContent='Zapisz zmiany';go('v-new');toast('Dopisz brakujące i kliknij „Napisz ogłoszenie”')}}});
 const pulsBtn=()=>{const P=puls(),[lab,col]=P.st;$('st-puls').innerHTML=`<span style="display:flex;align-items:center;gap:12px;width:100%"><b style="font-size:30px;color:${col}">${P.s}</b><span style="flex:1;text-align:left"><span style="display:block;font-size:17px">Puls konta: <span style="color:${col}">${lab}</span></span><small>${P.R.length?esc((P.R.find(r=>r.lvl==='bad')||P.R[0]).rada):'Wszystko w porządku'}</small></span></span>`};
 
 /* ===== nicki ===== */
@@ -908,7 +933,7 @@ const T2=[['Oszczędzaj czas: zniżki na zestawy','W ustawieniach Vinted włącz
 const tip=([b,p])=>`<div class="tip"><b>${esc(b)}</b><p>${esc(p)}</p></div>`;
 $('tips1').innerHTML=T1.map(tip).join('');$('tips2').innerHTML=T2.map(tip).join('');
 /* ===== ekran startowy, menu i aktualizacje ===== */
-const APP_VERSION='3.1';
+const APP_VERSION='3.2';
 const PWA=(location.protocol==='https:'&&location.hostname.endsWith('github.io'))||location.hostname==='localhost';
 $('ver').textContent='Wersja '+APP_VERSION;$('ver2').textContent='Wersja aplikacji: '+APP_VERSION+'. Aktualizacje pobierają się same przy uruchomieniu.';
 $('st-v').textContent='wersja '+APP_VERSION;
@@ -918,7 +943,7 @@ const T={el:$('st'),s:$('st-s'),b:$('st-b'),pb:$('st-pb'),n:$('st-n'),m:$('st-m'
 const bar=p=>{T.b.style.width=Math.max(0,Math.min(100,p))+'%'};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const menu=(notes,ver)=>{
-const todo=items.filter(i=>i.s===0).length,td=items.filter(i=>i.on===today()).length,per=+$('p-dzien').value;
+const todo=items.filter(i=>i.s===0).length,td=items.filter(i=>i.on===today()).length,per=limitDzis();
 $('st-plan').textContent=todo?`${todo} do wystawienia`:'Pusty, dodaj rzeczy';
 const nd=todayList().a.length,ns=items.filter(i=>i.s===2&&!i.w).length,no=items.filter(longOn).length;
 $('st-dzis').textContent=nd?`${nd} na dziś, kopiuj i gotowe`:(todo?'Na dziś wystarczy':'Najpierw dodaj rzeczy');

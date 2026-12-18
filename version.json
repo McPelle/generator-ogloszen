@@ -1,5 +1,5 @@
 {
- "version": "3.8",
+ "version": "3.9",
  "files": [
   "./",
   "index.html",
@@ -9,10 +9,7 @@
   "icons/icon-180.png"
  ],
  "notes": [
-  "Zdjęcie do podglądu przy rzeczy, widać je w Planie i w Wystawiam dziś.",
-  "Popraw tekst: szybka edycja opisu prosto w Planie.",
-  "Moje zwroty: twoje zdania, które generator czasem wplata.",
-  "Portfel Vinted w Planie: ile ze sprzedaży, ile wypłacone, ile czeka.",
-  "Tabela rozmiarów butów i ubrań w Kupuję."
+  "Nowe: „Sprawdź ogłoszenie, które już wisi”, wklejasz stary opis z Vinted i widzisz, co ściąga zgłoszenia.",
+  "Wystawiam dziś: podpowiedź, kiedy ludzie najczęściej przeglądają Vinted."
  ]
 }

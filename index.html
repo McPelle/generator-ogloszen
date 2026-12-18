@@ -197,6 +197,10 @@ body.mo>header,body.mo>main,body.mo>nav{display:none}
 <main>
 <!-- NOWE -->
 <section class="view on" id="v-new">
+<details class="tip" id="st-box" style="margin-bottom:10px"><summary style="font-weight:800;font-size:16px;min-height:32px;cursor:pointer">Sprawdź ogłoszenie, które już wisi</summary>
+<p class="hint">Wklej tytuł i opis z Vinted. Stare ogłoszenia pisane „po sklepowemu” najczęściej ściągają zgłoszenia.</p>
+<textarea id="st-t" rows="5" placeholder="Wklej tytuł i opis"></textarea>
+<button class="btn alt" id="st-go" type="button">Sprawdź</button><div id="st-o"></div></details>
 <details class="tip" id="q-box"><summary style="font-weight:800;font-size:16px;min-height:32px;cursor:pointer">Szybko: dodaj całą listą</summary>
 <p class="hint">Jedna rzecz w linijce: co, marka, rozmiar, stan, cena. Np. „bluza nike L dobry 40 zł”. Możesz dyktować mikrofonem na klawiaturze.</p>
 <textarea id="q-list" rows="6" placeholder="bluza nike L dobry 40 zł
@@ -559,6 +563,17 @@ const WADA0={ja:['Wad nie widzę, ale wiadomo, rzecz używana, także zdjęcia o
 
 /* ===== ogłoszenie: rzecz ===== */
 const val=i=>$(i).value.trim();
+/* ===== sprawdzanie starego ogłoszenia ===== */
+$('st-go').onclick=()=>{const t=$('st-t').value.trim();if(!t){$('st-o').innerHTML='<div class="warn mid">Wklej ogłoszenie.</div>';return}
+let sc=100;const z=[];FLAGS.forEach(([re,p,m])=>{if(re.test(t)){sc-=p;z.push(['bad',m])}});
+if((t.match(/!/g)||[]).length>=2){sc-=8;z.push(['mid','wykrzykniki brzmią jak reklama'])}
+if((t.match(/\b[A-ZĄĆĘŁŃÓŚŹŻ]{4,}\b/g)||[]).length>=2){sc-=8;z.push(['mid','słowa WIELKIMI literami wyglądają jak reklama'])}
+if((t.match(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu)||[]).length>3){sc-=6;z.push(['mid','dużo emotek'])}
+if(/#\w/.test(t)&&(t.match(/#\w/g)||[]).length>=4){sc-=8;z.push(['mid','dużo hasztagów wygląda jak marketing'])}
+const O=[[/używ|nosi|chodzi|założ|miał[ae]m|kupi[łl]/i,'czy pisze, że to twoja używana rzecz'],[/rok|lat|sezon|miesi|kilka razy/i,'jak długo używane'],[/bo |porządk|nie używam|nie noszę|za mał|za duż|nie pasuje|przeprowadz|prezent/i,'dlaczego sprzedajesz'],[/wad|ślad|mechac|spran|przetar|zmechac|plam|dziur|bez wad/i,'stan i wady']];
+const brak=O.filter(([re])=>!re.test(t)).map(x=>x[1]);sc-=brak.length*5;sc=Math.max(0,sc);
+const col=sc>=85?'var(--ok)':sc>=65?'var(--warn)':'var(--acc)';
+$('st-o').innerHTML=`<div class="score" style="margin-top:10px"><b style="color:${col}">${sc}</b><div style="flex:1;font-size:15px">${sc>=85?'Wygląda jak zwykła osoba.':sc>=65?'Prawie dobrze, popraw drobiazgi.':'Wygląda na sklep. Popraw w Vinted: Edytuj ogłoszenie.'}</div></div>${z.length?'<div class="warn bad" style="margin-top:8px"><ul>'+z.map(([,m])=>'<li>'+esc(m)+'</li>').join('')+'</ul></div>':''}${brak.length?'<div class="warn mid" style="margin-top:8px"><b>Brakuje, a broni przy zgłoszeniu:</b><ul>'+brak.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>Najprościej: wpisz tę rzecz niżej w formularz, kliknij „Napisz ogłoszenie” i podmień opis w Vinted (edycja, nie nowe ogłoszenie).</div>':''}`};
 /* ===== zdjęcie, zwroty ===== */
 let curImg=null;
 $('zw-t').value=ls.get('vg-zw','');$('zw-t').addEventListener('input',()=>ls.set('vg-zw',$('zw-t').value));
@@ -793,7 +808,8 @@ const renderDzis=()=>{const{a,left}=todayList(),done=items.filter(i=>i.on===toda
 if(!a.length){$('dz').innerHTML=`<div class="tip"><b>${left?'Na dziś nie ma nic w planie':'Na dziś wystarczy'}</b><p>${left?'Dodaj rzeczy w zakładce Nowe albo całą listą.':`${g('Wystawiłeś','Wystawiłaś')} dziś ${done}. Reszta jutro, tak jest bezpieczniej.`}</p></div>`+(dzSkip.length?'<button class="btn alt" id="dz-r" type="button">Pokaż pominięte</button>':'');const r=$('dz-r');if(r)r.onclick=()=>{dzSkip=[];renderDzis()};return}
 const i=a[0];
 const mo=minOd(),od=i.kind==='item'&&i.f?odpor(i.f,i.stan,i.od):null;
-$('dz').innerHTML=`<p class="hint">${done+1}. rzecz dziś, zostało ${a.length} na dziś</p>${mo<ODST?`<div class="warn mid">Ostatnią ${g('wystawiłeś','wystawiłaś')} ${mo} min temu. Lepiej odczekaj jeszcze ok. ${ODST-mo} min. Kilka ogłoszeń jedno po drugim wygląda jak sklep.</div>`:''}${od&&od.n<4?`<div class="warn mid">Słabo broni się przy zgłoszeniu (${od.n}/5). Najpierw popraw w Planie: Edytuj.</div>`:''}
+const hr=new Date().getHours(),pora=hr<7||hr>=23?'Późno w nocy. Ludzie nie wystawiają o tej porze masowo, lepiej rano.':'';
+$('dz').innerHTML=`<p class="hint">${done+1}. rzecz dziś, zostało ${a.length} na dziś. Najwięcej osób przegląda Vinted wieczorem i w weekend, wtedy nowe ogłoszenie ma więcej wyświetleń.</p>${pora?`<div class="warn mid">${pora}</div>`:''}${mo<ODST?`<div class="warn mid">Ostatnią ${g('wystawiłeś','wystawiłaś')} ${mo} min temu. Lepiej odczekaj jeszcze ok. ${ODST-mo} min. Kilka ogłoszeń jedno po drugim wygląda jak sklep.</div>`:''}${od&&od.n<4?`<div class="warn mid">Słabo broni się przy zgłoszeniu (${od.n}/5). Najpierw popraw w Planie: Edytuj.</div>`:''}
 <div class="out" style="margin-top:6px">${thumb(i)}<h3>Tytuł</h3><p class="t">${esc(i.t)}</p>${i.c?`<h3>Cena</h3><p class="t">${esc(i.c)} zł <span style="font-size:14px;font-weight:600;color:var(--mute)">najniżej ${esc(i.min||r1(i.c*.8))} zł</span></p>`:''}<h3>Opis</h3><p class="d">${esc(i.d)}</p></div>
 <div class="btns"><button class="btn alt" data-z="t" type="button">Kopiuj tytuł</button><button class="btn alt" data-z="d" type="button">Kopiuj opis</button>${i.c?'<button class="btn alt" data-z="c" type="button">Kopiuj cenę</button>':''}<button class="btn alt" data-z="a" type="button">Kopiuj wszystko</button></div>
 <div class="tip" style="margin-top:12px"><b>Zdjęcia</b><p>${esc(i.kind==='lot'?'Jedno zdjęcie całej paczki i jedno z bliska.':fotoFor(i.kat))}</p></div>
@@ -1031,7 +1047,7 @@ const T2=[['Oszczędzaj czas: zniżki na zestawy','W ustawieniach Vinted włącz
 const tip=([b,p])=>`<div class="tip"><b>${esc(b)}</b><p>${esc(p)}</p></div>`;
 $('tips1').innerHTML=T1.map(tip).join('');$('tips2').innerHTML=T2.map(tip).join('');
 /* ===== ekran startowy, menu i aktualizacje ===== */
-const APP_VERSION='3.8';
+const APP_VERSION='3.9';
 const PWA=(location.protocol==='https:'&&location.hostname.endsWith('github.io'))||location.hostname==='localhost';
 $('ver').textContent='Wersja '+APP_VERSION;$('ver2').textContent='Wersja aplikacji: '+APP_VERSION+'. Aktualizacje pobierają się same przy uruchomieniu.';
 $('st-v').textContent='wersja '+APP_VERSION;

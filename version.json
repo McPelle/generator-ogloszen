@@ -1,5 +1,5 @@
 {
- "version": "4.4",
+ "version": "4.5",
  "files": [
   "./",
   "index.html",
@@ -9,6 +9,12 @@
   "icons/icon-180.png"
  ],
  "notes": [
-  "Gdy masz otwartą aplikację i wyjdzie nowa łatka, na górze pojawi się komunikat z przyciskiem „Aktualizuj”."
+  "Ustawienia w jednym miejscu, z testem aplikacji i stanem pamięci.",
+  "Wyszukiwarka funkcji w menu.",
+  "Zwijane sekcje w Poradach i Negocjuj.",
+  "Tryb weekendowy i dzień ciszy po sygnale od Vinted.",
+  "Puls: serie podobnych rzeczy, sąsiednie rozmiary, za dużo w miesiącu.",
+  "Ocena: kod produktu jak w sklepie, cena dużo wyższa niż twoje sprzedaże.",
+  "Plan: rzeczy, które pasują w zestaw."
  ]
 }

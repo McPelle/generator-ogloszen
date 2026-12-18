@@ -1,14 +1,12 @@
-{
- "version": "4.9",
- "files": [
-  "./",
-  "index.html",
-  "manifest.json",
-  "icons/icon-192.png",
-  "icons/icon-512.png",
-  "icons/icon-180.png"
- ],
- "notes": [
-  "Przyciski już się nie ściskają: najwyżej dwa w rzędzie, pełne napisy (dziennik sygnałów, Plan i inne)."
- ]
-}
+{"version":"5.0","notes":[
+"Cofnij po kliknięciu „Wystawiłem” albo „Sprzedane”, gdy klikniesz przez pomyłkę.",
+"Na karcie: Kopiuj tytuł, Udostępnij, ile dni wisi, historia cen i ile zostało dni roboczych na nadanie paczki.",
+"Obniżka tego samego ogłoszenia częściej niż raz w tygodniu wymaga potwierdzenia.",
+"Rezerwacja i notatki ostrzegają przed nickiem z czarnej listy, a więcej niż 2 rezerwacje naraz to sygnał.",
+"Zdjęcia: wykrywa zrzuty ekranu i obrazki z internetu oraz to samo zdjęcie w dwóch ogłoszeniach.",
+"Nowe ostrzeżenia w opisie: wymiany, gotówka i pobranie, linki, „na zamówienie”.",
+"Spokojne odpowiedzi: czy to oryginał, wymiana, prośba o zdjęcia, nieodebrana paczka.",
+"Negocjuj: zapisz odmowę zniżki; Puls ostrzega po kilku odmowach w tygodniu.",
+"Puls: dużo sprzedaży w 7 dni, to samo zdjęcie w dwóch ogłoszeniach, seria dni w limicie.",
+"Ustawienia: wyjazd (przypomnienie o trybie urlopowym, wolne od wystawiania), większy tekst, automatyczna kopia z 3 dni.",
+"Porady: jaki stan wybrać i nowe wskazówki."]}

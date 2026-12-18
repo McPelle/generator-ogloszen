@@ -20,6 +20,7 @@
 --box:light-dark(#c99a5b,#8a6334);--acc:#e2462b;--ok:#2f7d4f;--warn:#c98a00;--line:light-dark(#e3dccf,#3a352c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
 header{background:var(--box);color:#1d1b16;padding:max(12px,env(safe-area-inset-top)) 16px 12px;position:relative;overflow:hidden}
@@ -562,7 +563,7 @@ const T2=[['Wystawiaj według planu','Kilka dziennie, nie wszystko naraz.'],['Tw
 const tip=([b,p])=>`<div class="tip"><b>${esc(b)}</b><p>${esc(p)}</p></div>`;
 $('tips1').innerHTML=T1.map(tip).join('');$('tips2').innerHTML=T2.map(tip).join('');
 /* ===== aktualizacje (tylko w zainstalowanej aplikacji) ===== */
-const APP_VERSION='2.1';
+const APP_VERSION='2.2';
 const PWA=(location.protocol==='https:'&&location.hostname.endsWith('github.io'))||location.hostname==='localhost';
 $('ver').textContent='Wersja '+APP_VERSION;$('ver2').textContent='Wersja aplikacji: '+APP_VERSION+'. Aktualizacje pobierają się same przy uruchomieniu.';
 const vNum=v=>String(v).split('.').map(Number).reduce((a,x,i)=>a+x/1000**i,0);

@@ -287,6 +287,7 @@ kubek ikea"></textarea>
 </div>
 <div id="o-z" hidden></div>
 <div id="o-s"></div>
+<div id="o-r"></div>
 <div id="o-w"></div>
 <div class="btns">
 <button class="btn alt" id="cp-t" type="button">Kopiuj tytuł</button>
@@ -420,7 +421,9 @@ moje konto zostało zablokowane z powodu podejrzenia działalności komercyjnej.
 Pozdrawiam
 Imię i nazwisko
 Nazwa użytkownika</p></div>
-<button class="btn alt" id="cp-a" type="button">Kopiuj odwołanie</button>
+<div class="btns"><button class="btn alt" id="ap-f" type="button">Uzupełnij z mojego planu</button><button class="btn alt" id="cp-a" type="button">Kopiuj odwołanie</button></div>
+<h2>Gdy ktoś zgłasza twoje ogłoszenia</h2>
+<div class="tip"><p>Zgłoszenia zdarzają się każdemu, czasem z zazdrości albo złości. Vinted sprawdza wtedy, czy to twoja używana rzecz. Broni cię: twoje zdanie w opisie, czas używania, powód sprzedaży, ślady użytkowania na własnych zdjęciach i spokojne tempo wystawiania. Nie kłóć się w wiadomościach i nie odpisuj na zaczepki. Natrętne konto zablokuj i zgłoś przez profil. Nie usuwaj masowo ogłoszeń po zgłoszeniu, tylko popraw opisy według podpowiedzi „Gdy ktoś to zgłosi”.</p></div>
 <div class="tip" style="margin-top:10px"><b>Gdy Vinted nie odpowiada</b><p>Bezpłatnie pomoże miejski lub powiatowy rzecznik konsumentów albo UOKiK.</p></div>
 <h2>Raport do skarbówki (DAC7)</h2>
 <div class="tip"><p>Przy 30 sprzedażach albo około 2000 € w roku Vinted przekazuje dane do skarbówki. To obowiązek prawny, nie ban. Sprzedaż własnych używanych rzeczy, które masz dłużej niż pół roku, co do zasady nie jest opodatkowana.</p></div>
@@ -626,13 +629,16 @@ if(td>=per)out.push(['mid',`dziś ${g('wystawiłeś','wystawiłaś')} już ${td}
 s=Math.max(0,Math.min(100,s));
 return{s,out};
 };
+const odpor=(f,stan,od)=>{const L=[[!!od,'Twoje własne zdanie o rzeczy'],[!!(f&&f['i-ile']),'Jak długo używane'],[true,'Dlaczego sprzedajesz'],[!!(f&&f['i-wady'])||stan==='db'||stan==='zad','Ślady użytkowania albo wady opisane'],[stan!=='nzm'&&stan!=='nbm','Rzecz używana, nie nowa']];return{L,n:L.filter(x=>x[0]).length}};
+const renderOdpor=()=>{if(!cur||cur.kind!=='item'){$('o-r').innerHTML='';return}const o=odpor(getF(),cur.stan,cur.od);
+$('o-r').innerHTML=`<div class="tip" style="margin-top:10px"><b>Gdy ktoś to zgłosi: ${o.n}/5</b><p style="font-size:14px">Przy zgłoszeniu Vinted sprawdza, czy to twoja używana rzecz. Im więcej punktów, tym łatwiej się obronić.</p><ul style="margin:6px 0 0;padding-left:0;list-style:none">${o.L.map(([ok,t])=>`<li style="color:${ok?'var(--ok)':'var(--acc)'}">${ok?'✓':'✗'} ${esc(t)}</li>`).join('')}</ul>${o.n<5?'<p class="hint">Uzupełnij brakujące pola i kliknij „Inna wersja”. Zrób też zdjęcie, na którym widać, że rzecz była używana.</p>':''}</div>`};
 const renderAssess=a=>{
 const col=a.s>=85?'var(--ok)':a.s>=65?'var(--warn)':'var(--acc)';
 const lab=a.s>=85?'Wygląda jak zwykła osoba, która sprzedaje swoje rzeczy.':a.s>=65?'Prawie dobrze, popraw to, co niżej.':'Wygląda na sklep. Popraw przed wystawieniem.';
 $('o-s').innerHTML=`<div class="score"><b style="color:${col}">${a.s}</b><div style="flex:1"><div style="font-size:14px;font-weight:600">${lab}</div><div class="bar" style="margin-top:6px"><i style="width:${a.s}%;background:${col}"></i></div></div></div>`;
 const bad=a.out.filter(x=>x[0]==='bad'),mid=a.out.filter(x=>x[0]==='mid');
 $('o-w').innerHTML=(bad.length?'<div class="warn bad"><b>Popraw:</b><ul>'+bad.map(x=>'<li>'+esc(x[1])+'</li>').join('')+'</ul></div>':'')+(mid.length?'<div class="warn mid"><ul>'+mid.map(x=>'<li>'+esc(x[1])+'</li>').join('')+'</ul></div>':'')+(!a.out.length?'<div class="warn good">Nic do poprawy. Własne zdjęcia i do dzieła.</div>':'');
-$('o-s').hidden=false};
+$('o-s').hidden=false;renderOdpor()};
 const FOTO={buty:'Oba buty z boku, podeszwy, środek z wkładką, metka z rozmiarem, ewentualne przetarcia z bliska.',el:'Rzecz włączona (widać, że działa), wszystko z zestawu, ewentualne rysy z bliska.',dom:'Całość przy dziennym świetle, z bliska detale i ewentualne obicia.',akces:'Całość, środek, metka lub logo, ewentualne przetarcia.',inne:'Całość, detale, ewentualne wady z bliska.'};
 const fotoFor=k=>ODZ.includes(k)?'Na wieszaku albo na płasko w domu, przód i tył, metka z marką i rozmiarem, materiał z bliska, wady z bliska. Bez białego tła jak w sklepie.':(FOTO[k]||FOTO.inne);
 
@@ -640,6 +646,8 @@ const fotoFor=k=>ODZ.includes(k)?'Na wieszaku albo na płasko w domu, przód i t
 const show=()=>{cur=mode==='item'?genItem():genLot();$('o-t').textContent=cur.t;$('o-d').textContent=cur.d;$('o-p').textContent=cur.p;{const z=mode==='item'?sezon(cur.kat,cur.co):null;$('o-z').hidden=!z;if(z){$('o-z').className='warn '+(z.ok?'good':'mid');$('o-z').textContent=z.t}}$('o-f').textContent=mode==='item'?fotoFor(cur.kat):'Jedno zdjęcie całej paczki i jedno z bliska, żeby było widać, co to.';renderAssess(assess(cur));$('res').hidden=false;$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
 $('gen').onclick=show;$('again').onclick=show;
 $('cp-t').onclick=()=>cur&&copy(cur.t);$('cp-d').onclick=()=>cur&&copy(cur.d);$('cp-a').onclick=()=>copy($('appeal').textContent);
+$('ap-f').onclick=()=>{const all=items.filter(i=>i.kind==='item'),used=all.filter(i=>i.stan!=='nzm'&&i.stan!=='nbm').length,sold=items.filter(i=>i.s===2).length,kats=[...new Set(all.map(i=>KATN[i.kat]).filter(Boolean))].slice(0,4).join(', ').toLowerCase();
+$('appeal').textContent=`Dzień dobry,\nmoje konto zostało zablokowane albo ogłoszenia zgłoszone jako działalność komercyjna. Jestem osobą prywatną i nie prowadzę firmy. Sprzedaję swoje rzeczy po porządkach w domu${kats?', głównie '+kats:''}. ${all.length?`Z ${all.length} rzeczy, które sprzedaję, ${used} to rzeczy używane przeze mnie. `:''}${sold?`Do tej pory ${g('sprzedałem','sprzedałam')} ${sold}, wystawiam po kilka dziennie, bez hurtu i bez kupowania na odsprzedaż. `:''}W opisach podaję, jak długo ${g('używałem','używałam')} rzeczy i dlaczego sprzedaję, a zdjęcia robię sam w domu. Mogę przesłać dodatkowe zdjęcia albo odpowiedzieć na pytania. Proszę o ponowne sprawdzenie.\nPozdrawiam\nImię i nazwisko\nNazwa użytkownika`;toast('Uzupełnione z planu')};
 const FIELDS=['i-co','i-kat','i-marka','i-rozm','i-kolor','i-mat','i-kroj','i-wkl','i-pud','i-dzial','i-zest','i-stan','i-ile','i-czemu','i-wady','i-wym','i-od','i-dym','i-zw','i-cena','i-dl','l-co','l-ile','l-rozm','l-skad','l-stan','l-koszt','l-uwagi'];
 const getF=()=>Object.fromEntries(FIELDS.map(i=>[i,$(i).type==='checkbox'?$(i).checked:$(i).value]));
 const setF=f=>{FIELDS.forEach(i=>{if(f&&i in f){if($(i).type==='checkbox')$(i).checked=f[i];else $(i).value=f[i]}});showK()};
@@ -698,7 +706,7 @@ $('plan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 if(a==='cp')copy(i.d);
 if(a==='ship'){i.w=1;store();renderPlan();toast('Odhaczone')}
 if(a==='drop'){if(i.c)i.c=r5(i.c*.9);i.dr=today();store();renderPlan();toast('Zapisane')}
-if(a==='next'){if(i.kind==='lot'&&items.some(x=>x.kind==='lot'&&x.s===1)){toast('Najpierw sprzedaj wystawioną paczkę');return}i.on=today();i.s=1;if(items.filter(x=>x.on===today()).length>+$('p-dzien').value)toast('Uwaga: dziś już ponad limit');store();renderPlan()}
+if(a==='next'){if(i.kind==='lot'&&items.some(x=>x.kind==='lot'&&x.s===1)){toast('Najpierw sprzedaj wystawioną paczkę');return}if(items.filter(x=>x.on===today()).length>=+$('p-dzien').value&&!b.dataset.c){b.dataset.c=1;b.textContent='Limit na dziś! Na pewno?';b.style.borderColor='var(--acc)';b.style.color='var(--acc)';toast('Dzienny limit osiągnięty, lepiej jutro');return}i.on=today();i.s=1;if(items.filter(x=>x.on===today()).length>+$('p-dzien').value)toast('Uwaga: dziś już ponad limit');store();renderPlan()}
 if(a==='ask'){i.ask=1;renderPlan();const f=$('zl-'+i.id);f&&f.focus()}
 if(a==='sold'){const v=parseFloat($('zl-'+i.id).value);i.zl=v>0?Math.round(v):0;i.s=2;i.sd=today();delete i.ask;store();renderPlan()}
 if(a==='ed'){editId=i.id;setMode(i.kind==='lot'?'lot':'item');setF(i.f);katTouched=true;$('save').textContent='Zapisz zmiany';go('v-new');toast('Popraw i kliknij „Napisz ogłoszenie”')}
@@ -837,6 +845,7 @@ if(multi.length)add(15,'bad',`Ta sama rzecz w kilku rozmiarach: ${multi.map(([k]
 const lotsOn=items.filter(i=>i.kind==='lot'&&i.s===1).length;if(lotsOn>1)add(15,'bad',`${lotsOn} paczki resztek wystawione naraz.`,'Zostaw jedną, resztę wycofaj do czasu sprzedaży.');
 const scs=items.filter(i=>i.s<2&&i.sc!=null).map(i=>i.sc);if(scs.length){const av=Math.round(scs.reduce((a,b)=>a+b,0)/scs.length);if(av<70)add(10,'bad',`Średnia ocena twoich opisów: ${av}/100.`,'Otwórz w Planie te z niską oceną i popraw zgodnie z podpowiedziami.');else if(av<85)add(4,'mid',`Średnia ocena opisów: ${av}/100.`,'Kilka opisów można poprawić.')}
 if(act.length>=4){const own=act.filter(i=>i.od).length/act.length;if(own<.3)add(4,'mid',`Tylko ${Math.round(own*100)}% ogłoszeń ma twoje własne zdanie.`,'Dopisz w Edytuj jedno zdanie od siebie do kilku rzeczy.')}
+if(act.length>=3){const weak=act.filter(i=>i.f&&odpor(i.f,i.stan,i.od).n<4).length;if(weak/act.length>.4)add(8,'mid',`${weak} z ${act.length} ogłoszeń słabo broni się przy zgłoszeniu (brak twojego zdania, czasu używania albo śladów użytkowania).`,'W Planie kliknij Edytuj przy tych rzeczach i dopisz, jak długo używałeś i jedno zdanie od siebie.')}
 s=Math.max(0,Math.min(100,s));
 const st=s>=80?['Spokojnie','var(--ok)','Idziesz dobrze. Tak trzymaj.']:s>=60?['Uważaj','var(--warn)','Kilka rzeczy do poprawy, zrób je w pierwszej kolejności.']:['Ryzyko','var(--acc)','Zwolnij i popraw to, co niżej, zanim wystawisz coś nowego.'];
 return{s,st,R,stats:{td,per,sum7,max7,n30,z30,ny,zy,act:act.length}}};
@@ -899,7 +908,7 @@ const T2=[['Oszczędzaj czas: zniżki na zestawy','W ustawieniach Vinted włącz
 const tip=([b,p])=>`<div class="tip"><b>${esc(b)}</b><p>${esc(p)}</p></div>`;
 $('tips1').innerHTML=T1.map(tip).join('');$('tips2').innerHTML=T2.map(tip).join('');
 /* ===== ekran startowy, menu i aktualizacje ===== */
-const APP_VERSION='3.0';
+const APP_VERSION='3.1';
 const PWA=(location.protocol==='https:'&&location.hostname.endsWith('github.io'))||location.hostname==='localhost';
 $('ver').textContent='Wersja '+APP_VERSION;$('ver2').textContent='Wersja aplikacji: '+APP_VERSION+'. Aktualizacje pobierają się same przy uruchomieniu.';
 $('st-v').textContent='wersja '+APP_VERSION;

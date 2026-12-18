@@ -1,6 +1,7 @@
-{"version":"5.3","notes":[
-"Puls: wykres z ostatnich dni, czy idzie w górę, czy w dół.",
-"Puls: ostrzega przed nagłym wysypem ogłoszeń po długiej przerwie (wygląda jak przejęte konto albo start sklepu).",
-"Generator: ostrzega, gdy kategoria nie pasuje do rzeczy. Złą kategorię Vinted ukrywa, a ludzie ją zgłaszają.",
-"Plan: pokazuje 10 ostatnich sprzedanych, reszta pod przyciskiem. Szybciej działa przy dużej liście.",
-"Ostrzeżenie, gdy pamięć telefonu dla aplikacji jest prawie pełna."]}
+{"version":"5.4","notes":[
+"Kopia zapasowa zapisuje teraz wszystko: etap konta i liczbę blokad, czarną listę, notatki, plany i checklisty. Po zmianie telefonu nic nie ginie.",
+"Przy wczytaniu kopii zostaje bezpieczniejszy etap konta, nigdy niższy.",
+"Dziennik sygnałów: przycisk Cofnij, gdy klikniesz coś (np. Blokada konta) przez pomyłkę.",
+"Wyświetlenia można wpisać ponownie po tygodniu; gdy nie rosną, aplikacja ostrzeże o możliwym ukryciu ogłoszenia.",
+"Dziś: krótka lista do odhaczenia przed dodaniem w Vinted i ostrzeżenie, gdy Puls jest w strefie ryzyka.",
+"Nowe ostrzeżenia w opisie: „mam więcej sztuk”, „kolory do wyboru”, sprzedaż za kogoś, proszenie o obserwacje, „najwyższa jakość”, za krótki opis."]}

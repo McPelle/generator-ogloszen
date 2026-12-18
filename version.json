@@ -1,5 +1,5 @@
 {
- "version": "3.6",
+ "version": "3.7",
  "files": [
   "./",
   "index.html",
@@ -9,9 +9,8 @@
   "icons/icon-180.png"
  ],
  "notes": [
-  "Negocjuj: Ryzyko kupującego, zaznaczasz, co pasuje, i wiesz, jak z nim rozmawiać.",
-  "Spokojne odpowiedzi: spór o paczkę i pytanie „masz więcej sztuk?”.",
-  "Puls: raport tygodnia z porównaniem do poprzedniego.",
-  "Wysłane: przypomnienie, żeby zachować zdjęcie paczki jako dowód."
+  "Odstęp między wystawieniami: aplikacja pilnuje ok. 45 minut, żeby nie wystawiać wszystkiego naraz.",
+  "Wystawiam dziś dobiera rzeczy różnych marek i kategorii, a słabe ogłoszenia każe najpierw poprawić.",
+  "Przypomnienie o kopii zapasowej raz w tygodniu, kopia zawiera też dziennik sygnałów."
  ]
 }

@@ -739,15 +739,15 @@ $('plan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 if(a==='cp')copy(i.d);
 if(a==='ship'){i.w=1;i.wd=today();store();renderPlan();toast('Odhaczone. Zachowaj zdjęcie paczki i potwierdzenie nadania, to dowód przy sporze')}
 if(a==='drop'){if(i.c)i.c=r5(i.c*.9);i.dr=today();store();renderPlan();toast('Zapisane')}
-if(a==='next'){if(i.kind==='lot'&&items.some(x=>x.kind==='lot'&&x.s===1)){toast('Najpierw sprzedaj wystawioną paczkę');return}if(items.filter(x=>x.on===today()).length>=limitDzis()&&!b.dataset.c){b.dataset.c=1;b.textContent='Limit na dziś! Na pewno?';b.style.borderColor='var(--acc)';b.style.color='var(--acc)';toast('Dzienny limit osiągnięty, lepiej jutro');return}i.on=today();i.s=1;if(items.filter(x=>x.on===today()).length>limitDzis())toast('Uwaga: dziś już ponad limit');store();renderPlan()}
+if(a==='next'){if(i.kind==='lot'&&items.some(x=>x.kind==='lot'&&x.s===1)){toast('Najpierw sprzedaj wystawioną paczkę');return}if(items.filter(x=>x.on===today()).length>=limitDzis()&&!b.dataset.c){b.dataset.c=1;b.textContent='Limit na dziś! Na pewno?';b.style.borderColor='var(--acc)';b.style.color='var(--acc)';toast('Dzienny limit osiągnięty, lepiej jutro');return}const w=markOn(i);if(items.filter(x=>x.on===today()).length>limitDzis())toast('Uwaga: dziś już ponad limit');else if(w)toast(w);store();renderPlan()}
 if(a==='zg'){if(i.zg)delete i.zg;else{i.zg=today();addEv('zgl');toast('Zapisane. Tryb ochronny: limit 2 dziennie')}store();renderPlan()}
 if(a==='cpz')copy(obrona(i));
 if(a==='ask'){i.ask=1;renderPlan();const f=$('zl-'+i.id);f&&f.focus()}
 if(a==='sold'){const v=parseFloat($('zl-'+i.id).value);i.zl=v>0?Math.round(v):0;i.s=2;i.sd=today();i.w=0;delete i.ask;store();renderPlan()}
 if(a==='ed'){editId=i.id;setMode(i.kind==='lot'?'lot':'item');setF(i.f);katTouched=true;$('save').textContent='Zapisz zmiany';go('v-new');toast('Popraw i kliknij „Napisz ogłoszenie”')}
 if(a==='del'){if(b.dataset.c){items=items.filter(x=>x!==i);store();renderPlan()}else{b.dataset.c=1;b.textContent='Na pewno?'}}});
-$('bk-c').onclick=()=>copy(JSON.stringify({v:2,items}));
-$('bk-r').onclick=()=>{const t=$('bk-t');if(t.hidden){t.hidden=false;t.focus();return}try{const d=JSON.parse(t.value);const arr=Array.isArray(d)?d:d.items;if(!Array.isArray(arr))throw 0;const ids=new Set(items.map(i=>i.id));arr.forEach(x=>{if(x&&x.id&&!ids.has(x.id))items.push(x)});store();t.value='';t.hidden=true;renderPlan();toast('Wczytane')}catch(e){toast('To nie wygląda na kopię z tej aplikacji')}};
+$('bk-c').onclick=()=>{copy(JSON.stringify({v:2,items,ev:evs()}));ls.set('vg-bk',Date.now())};
+$('bk-r').onclick=()=>{const t=$('bk-t');if(t.hidden){t.hidden=false;t.focus();return}try{const d=JSON.parse(t.value);const arr=Array.isArray(d)?d:d.items;if(d&&Array.isArray(d.ev)){const E=evs(),k=new Set(E.map(e=>e.t+e.d));d.ev.forEach(e=>e&&e.t&&!k.has(e.t+e.d)&&E.push(e));ls.set('vg-ev',E)}if(!Array.isArray(arr))throw 0;const ids=new Set(items.map(i=>i.id));arr.forEach(x=>{if(x&&x.id&&!ids.has(x.id))items.push(x)});store();t.value='';t.hidden=true;renderPlan();toast('Wczytane')}catch(e){toast('To nie wygląda na kopię z tej aplikacji')}};
 addEventListener('claude:export',e=>e.detail.setRows('#plan',items.map(i=>({'Tytuł':i.t,'Opis':i.d,'Status':ST[i.s]}))));
 
 /* ===== dni, obniżki, wysyłka ===== */
@@ -760,14 +760,20 @@ $('cp-all').onclick=()=>cur&&copy(cur.t+'\n\n'+cur.d);
 
 /* ===== wystawiam dziś ===== */
 let dzSkip=[];
+const ODST=45;/* minut między wystawieniami */
+const ostatnie=()=>Math.max(0,...items.filter(x=>x.on===today()&&x.ont).map(x=>x.ont));
+const minOd=()=>{const o=ostatnie();return o?Math.floor((Date.now()-o)/60000):999};
+const markOn=i=>{const m=minOd();i.s=1;i.on=today();i.ont=Date.now();return m<ODST?`Wystawione. Następną daj za ok. ${ODST-m} min, nie wszystko naraz.`:null};
 const todayList=()=>{const per=limitDzis(),left=Math.max(0,per-items.filter(i=>i.on===today()).length);
-const a=items.filter(i=>i.s===0&&i.kind!=='lot'&&!dzSkip.includes(i.id)).slice(0,left);
+const pool=items.filter(i=>i.s===0&&i.kind!=='lot'&&!dzSkip.includes(i.id)),used=new Set(items.filter(i=>i.on===today()).map(i=>(i.marka||'')+'|'+i.kat)),a=[];
+for(const pass of [0,1])for(const i of pool){if(a.length>=left||a.includes(i))continue;const k=(i.marka||'')+'|'+i.kat;if(pass||!used.has(k)){a.push(i);used.add(k)}}
 if(a.length<left&&!items.some(i=>i.kind==='lot'&&i.s===1)){const l=items.find(i=>i.s===0&&i.kind==='lot'&&!dzSkip.includes(i.id));if(l&&items.filter(i=>i.s===2&&i.kind==='item').length>=3)a.push(l)}
 return{a,left}};
 const renderDzis=()=>{const{a,left}=todayList(),done=items.filter(i=>i.on===today()).length;
 if(!a.length){$('dz').innerHTML=`<div class="tip"><b>${left?'Na dziś nie ma nic w planie':'Na dziś wystarczy'}</b><p>${left?'Dodaj rzeczy w zakładce Nowe albo całą listą.':`${g('Wystawiłeś','Wystawiłaś')} dziś ${done}. Reszta jutro, tak jest bezpieczniej.`}</p></div>`+(dzSkip.length?'<button class="btn alt" id="dz-r" type="button">Pokaż pominięte</button>':'');const r=$('dz-r');if(r)r.onclick=()=>{dzSkip=[];renderDzis()};return}
 const i=a[0];
-$('dz').innerHTML=`<p class="hint">${done+1}. rzecz dziś, zostało ${a.length} na dziś</p>
+const mo=minOd(),od=i.kind==='item'&&i.f?odpor(i.f,i.stan,i.od):null;
+$('dz').innerHTML=`<p class="hint">${done+1}. rzecz dziś, zostało ${a.length} na dziś</p>${mo<ODST?`<div class="warn mid">Ostatnią ${g('wystawiłeś','wystawiłaś')} ${mo} min temu. Lepiej odczekaj jeszcze ok. ${ODST-mo} min. Kilka ogłoszeń jedno po drugim wygląda jak sklep.</div>`:''}${od&&od.n<4?`<div class="warn mid">Słabo broni się przy zgłoszeniu (${od.n}/5). Najpierw popraw w Planie: Edytuj.</div>`:''}
 <div class="out" style="margin-top:6px"><h3>Tytuł</h3><p class="t">${esc(i.t)}</p>${i.c?`<h3>Cena</h3><p class="t">${esc(i.c)} zł <span style="font-size:14px;font-weight:600;color:var(--mute)">najniżej ${esc(i.min||r1(i.c*.8))} zł</span></p>`:''}<h3>Opis</h3><p class="d">${esc(i.d)}</p></div>
 <div class="btns"><button class="btn alt" data-z="t" type="button">Kopiuj tytuł</button><button class="btn alt" data-z="d" type="button">Kopiuj opis</button>${i.c?'<button class="btn alt" data-z="c" type="button">Kopiuj cenę</button>':''}<button class="btn alt" data-z="a" type="button">Kopiuj wszystko</button></div>
 <div class="tip" style="margin-top:12px"><b>Zdjęcia</b><p>${esc(i.kind==='lot'?'Jedno zdjęcie całej paczki i jedno z bliska.':fotoFor(i.kat))}</p></div>
@@ -775,7 +781,7 @@ $('dz').innerHTML=`<p class="hint">${done+1}. rzecz dziś, zostało ${a.length} 
 <button class="btn alt" data-z="skip" type="button">Pomiń na dziś</button>`;
 $('dz').onclick=e=>{const b=e.target.closest('button[data-z]');if(!b)return;const z=b.dataset.z;
 if(z==='t')copy(i.t);if(z==='d')copy(i.d);if(z==='c')copy(String(i.c));if(z==='a')copy(i.t+'\n\n'+i.d);
-if(z==='ok'){i.s=1;i.on=today();store();toast('Wystawione, następna');renderDzis();document.querySelector('main').scrollTop=0}
+if(z==='ok'){const w=markOn(i);store();toast(w||'Wystawione, następna');renderDzis();document.querySelector('main').scrollTop=0}
 if(z==='skip'){dzSkip.push(i.id);renderDzis()}}};
 
 /* ===== szybka lista ===== */
@@ -907,6 +913,7 @@ if(td>per)add(15,'bad',`Dziś ${g('wystawiłeś','wystawiłaś')} ${td}, limit t
 if(over>=2)add(12,'bad',`W ostatnim tygodniu ${over} dni ponad limit.`,'Przez najbliższe 3 dni wystawiaj mniej niż limit.');
 else if(over===1&&td<=per)add(5,'mid','Raz w tym tygodniu był dzień ponad limit.','Trzymaj się planu w Wystawiam dziś.');
 if(last7.length>=6)add(6,'mid',`Wystawiasz prawie codziennie (${last7.length} z 7 dni).`,'Zrób dziś dzień przerwy. Zwykła osoba nie wystawia codziennie, a stały rytm wygląda jak sklep.');
+{const ts=items.filter(i=>i.on===t&&i.ont).map(i=>i.ont).sort();let br=0;for(let k=2;k<ts.length;k++)if(ts[k]-ts[k-2]<30*60000)br=1;if(br)add(6,'mid','Dziś kilka ogłoszeń w ciągu pół godziny.','Rozłóż wystawianie na cały dzień, np. rano i wieczorem.')}
 if(sum7>per*6)add(8,'mid',`${sum7} ogłoszeń w 7 dni to dużo jak na prywatną osobę.`,'Zwolnij, zrób 1–2 dni przerwy w tygodniu.');
 const sold30=items.filter(i=>i.s===2&&i.sd&&daysSince(i.sd)<30),n30=sold30.length,z30=sold30.reduce((a,i)=>a+(+i.zl||0),0);
 if(n30>=20||z30>=2000)add(15,'bad',`W 30 dni: ${n30} sprzedaży, ${z30} zł. To wygląda jak regularny dochód.`,'Zwolnij wystawianie na kilka tygodni. Nie wystawiaj nowych rzeczy z metką.');
@@ -1004,7 +1011,7 @@ const T2=[['Oszczędzaj czas: zniżki na zestawy','W ustawieniach Vinted włącz
 const tip=([b,p])=>`<div class="tip"><b>${esc(b)}</b><p>${esc(p)}</p></div>`;
 $('tips1').innerHTML=T1.map(tip).join('');$('tips2').innerHTML=T2.map(tip).join('');
 /* ===== ekran startowy, menu i aktualizacje ===== */
-const APP_VERSION='3.6';
+const APP_VERSION='3.7';
 const PWA=(location.protocol==='https:'&&location.hostname.endsWith('github.io'))||location.hostname==='localhost';
 $('ver').textContent='Wersja '+APP_VERSION;$('ver2').textContent='Wersja aplikacji: '+APP_VERSION+'. Aktualizacje pobierają się same przy uruchomieniu.';
 $('st-v').textContent='wersja '+APP_VERSION;
@@ -1018,7 +1025,7 @@ const todo=items.filter(i=>i.s===0).length,td=items.filter(i=>i.on===today()).le
 $('st-plan').textContent=todo?`${todo} do wystawienia`:'Pusty, dodaj rzeczy';
 const nd=todayList().a.length,ns=items.filter(i=>i.s===2&&!i.w).length,no=items.filter(longOn).length;
 $('st-dzis').textContent=nd?`${nd} na dziś, kopiuj i gotowe`:(todo?'Na dziś wystarczy':'Najpierw dodaj rzeczy');
-{const sp=items.filter(i=>i.s===2&&!i.w&&i.sd&&daysSince(i.sd)>=2).length;$('st-todo').textContent='Dziś: wystaw '+nd+' · wyślij '+ns+' · obniż '+no+(sp?' · '+sp+' spóźnione!':'')}pulsBtn();
+{const sp=items.filter(i=>i.s===2&&!i.w&&i.sd&&daysSince(i.sd)>=2).length,bk=items.length>=5&&Date.now()-ls.get('vg-bk',0)>7*864e5;$('st-todo').textContent=(bk?'Zrób kopię w Planie (na dole) i wklej sobie do notatek. ':'')+'Dziś: wystaw '+nd+' · wyślij '+ns+' · obniż '+no+(sp?' · '+sp+' spóźnione!':'')}pulsBtn();
 if(notes&&notes.length){T.n.innerHTML='<b>Nowe w wersji '+esc(ver)+'</b><ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';T.n.hidden=false}else T.n.hidden=true;
 T.s.textContent='';T.pb.hidden=true;T.m.hidden=false};
 T.m.addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(!b)return;T.el.hidden=true;go(b.dataset.go)});

@@ -1,5 +1,5 @@
 {
- "version": "4.3",
+ "version": "4.4",
  "files": [
   "./",
   "index.html",
@@ -9,12 +9,6 @@
   "icons/icon-180.png"
  ],
  "notes": [
-  "Aplikacja uczy się na twoich zgłoszeniach: po 2 zgłoszeniach widzi, co u ciebie zgłaszają, i ostrzega przy podobnych rzeczach.",
-  "Kontrola zdjęcia: wykrywa białe tło jak w studiu i za ciemne zdjęcie.",
-  "Puls wyłapuje to samo zdanie powtarzane w wielu opisach.",
-  "Limit dzienny sam spada, gdy Puls jest w strefie ryzyka.",
-  "Rzeczy poza sezonem same idą na koniec planu.",
-  "Cena z twoich własnych sprzedaży podobnych rzeczy.",
-  "Samouczek przy pierwszym uruchomieniu i w Poradach."
+  "Gdy masz otwartą aplikację i wyjdzie nowa łatka, na górze pojawi się komunikat z przyciskiem „Aktualizuj”."
  ]
 }

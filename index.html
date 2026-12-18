@@ -1133,7 +1133,7 @@ const tut=()=>{let k=0;const o=document.createElement('div');o.style.cssText='po
 $('tut-b').onclick=tut;
 $('tips1').innerHTML=T1.map(tip).join('');$('tips3').innerHTML=T3.map(tip).join('');$('tips2').innerHTML=T2.map(tip).join('');
 /* ===== ekran startowy, menu i aktualizacje ===== */
-const APP_VERSION='4.3';
+const APP_VERSION='4.4';
 const PWA=(location.protocol==='https:'&&location.hostname.endsWith('github.io'))||location.hostname==='localhost';
 $('ver').textContent='Wersja '+APP_VERSION;$('kal').innerHTML='<p>'+esc(KAL[new Date().getMonth()])+' Rzeczy poza sezonem odłóż: wystawione nie w porę wiszą i trzeba je obniżać.</p>';
 $('ver2').textContent='Wersja aplikacji: '+APP_VERSION+'. Aktualizacje pobierają się same przy uruchomieniu.';
@@ -1180,7 +1180,11 @@ else{bar(100);T.s.textContent=info?'Masz najnowszą wersję':'Brak internetu, ur
 menu()};
 if(PWA&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 boot();
-document.addEventListener('visibilitychange',()=>{if(PWA&&document.visibilityState==='visible'){const last=ls.get('vg-chk',0);if(Date.now()-last>1800000){ls.set('vg-chk',Date.now());fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(i=>{if(vNum(i.version)>vNum(APP_VERSION))boot()}).catch(()=>{})}}});
+const updBar=i=>{if($('upd'))return;const d=document.createElement('div');d.id='upd';d.setAttribute('role','alert');d.style.cssText='position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:95;background:#fff;border:2px solid var(--acc);border-radius:16px;padding:12px 14px;box-shadow:0 8px 26px rgba(0,0,0,.22);display:flex;gap:10px;align-items:center';
+d.innerHTML=`<div style="flex:1"><b style="font-size:16px">Nowa wersja ${esc(i.version)}</b><div style="font-size:13px;color:var(--mute)">${esc((i.notes||[])[0]||'Jest nowa łatka.')}</div></div><button class="btn" id="upd-go" type="button" style="width:auto;padding:10px 16px;margin:0">Aktualizuj</button><button id="upd-x" type="button" aria-label="Później" style="background:none;border:0;font-size:22px;padding:4px 6px;color:var(--mute)">×</button>`;
+document.body.appendChild(d);$('upd-go').onclick=()=>{d.remove();boot()};$('upd-x').onclick=()=>{d.remove();ls.set('vg-later',Date.now())}};
+const chkUpd=()=>{if(!PWA||document.visibilityState!=='visible')return;const last=ls.get('vg-chk',0);if(Date.now()-last<300000)return;ls.set('vg-chk',Date.now());fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(i=>{if(vNum(i.version)>vNum(APP_VERSION)&&Date.now()-ls.get('vg-later',0)>1800000)updBar(i)}).catch(()=>{})};
+document.addEventListener('visibilitychange',chkUpd);setInterval(chkUpd,300000);
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

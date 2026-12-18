@@ -1,5 +1,5 @@
 {
- "version": "4.7",
+ "version": "4.8",
  "files": [
   "./",
   "index.html",
@@ -9,9 +9,11 @@
   "icons/icon-180.png"
  ],
  "notes": [
-  "Trzy etapy konta: czyste, po blokadzie 7 dni, po blokadzie 30 dni. Każdy ma własne limity, plan i blokady.",
-  "Stan „trwa blokada” z odliczaniem: aplikacja nie pozwala wtedy nic wystawiać.",
-  "Teczka na wypadek bana: od bana na stałe odwołujesz się tylko raz, więc wszystko przygotowujesz wcześniej.",
-  "Wykrywanie shadowbanu: wpisujesz wyświetlenia ogłoszeń, aplikacja ostrzega przy podejrzanym spadku."
+  "Etap konta zmienia się sam po wpisaniu „Blokada konta” w dzienniku (7 dni, potem 30 dni). Po pół roku spokoju możesz wrócić na łagodniejszy etap.",
+  "Etap 0 ma plan zapobiegawczy, etap 2 sprawdza gotowość teczki do jedynego odwołania.",
+  "Po blokadzie Wystawiam dziś daje najpierw najbezpieczniejsze rzeczy, a ocena wymaga twojego zdania i czasu używania.",
+  "Plan: rezerwacje na 2 dni, kopiowanie wymiarów, zmiana zdjęcia po miesiącu, lista „Do oddania”.",
+  "Negocjuj: notatki z rozmów. Wystawiam dziś: rozmiar paczki.",
+  "Statystyki: wykres 6 miesięcy, co schodzi najszybciej, co wisi najdłużej, zarobek na godzinę. Opisy do pliku TXT."
  ]
 }

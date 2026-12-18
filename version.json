@@ -1,5 +1,5 @@
 {
- "version": "3.5",
+ "version": "3.6",
  "files": [
   "./",
   "index.html",
@@ -9,8 +9,9 @@
   "icons/icon-180.png"
  ],
  "notes": [
-  "Teczka na wypadek zgłoszenia: skąd masz rzecz, stare zdjęcie, paragon. Wchodzi do wyjaśnienia dla Vinted, nie do opisu.",
-  "Puls pilnuje dni przerwy: wystawianie codziennie wygląda jak sklep.",
-  "Wiszą długo: obniżaj cenę zamiast usuwać i wystawiać od nowa."
+  "Negocjuj: Ryzyko kupującego, zaznaczasz, co pasuje, i wiesz, jak z nim rozmawiać.",
+  "Spokojne odpowiedzi: spór o paczkę i pytanie „masz więcej sztuk?”.",
+  "Puls: raport tygodnia z porównaniem do poprzedniego.",
+  "Wysłane: przypomnienie, żeby zachować zdjęcie paczki jako dowód."
  ]
 }

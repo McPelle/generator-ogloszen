@@ -382,7 +382,7 @@ kubek ikea"></textarea>
 <h2>Spokojne odpowiedzi</h2>
 <p class="hint">Złośliwe zgłoszenia najczęściej robią osoby, którym ktoś odmówił albo nie odpisał. Tu masz grzeczną odpowiedź na trudne sytuacje.</p>
 <label for="sp-k">Sytuacja</label>
-<select id="sp-k"><option value="nisko">Oferta dużo za niska</option><option value="ilo">Pyta „ile najniżej?”</option><option value="znowu">Kolejny raz prosi o niższą cenę</option><option value="pozno">Odpisuję z opóźnieniem</option><option value="zlosc">Ktoś jest niemiły albo roszczeniowy</option><option value="grozi">Grozi zgłoszeniem, jeśli nie obniżę</option><option value="poza">Chce zapłacić poza Vinted</option><option value="rezerw">Prosi o rezerwację na długo</option></select>
+<select id="sp-k"><option value="nisko">Oferta dużo za niska</option><option value="ilo">Pyta „ile najniżej?”</option><option value="znowu">Kolejny raz prosi o niższą cenę</option><option value="pozno">Odpisuję z opóźnieniem</option><option value="zlosc">Ktoś jest niemiły albo roszczeniowy</option><option value="grozi">Grozi zgłoszeniem, jeśli nie obniżę</option><option value="poza">Chce zapłacić poza Vinted</option><option value="spor">Twierdzi, że rzecz jest inna albo uszkodzona</option><option value="ile">Pyta, czy masz więcej sztuk</option><option value="rezerw">Prosi o rezerwację na długo</option></select>
 <button class="btn alt" id="sp-go" type="button">Daj odpowiedź</button>
 <div id="sp-r"></div>
 <div class="tip" style="margin-top:10px"><b>Zasady, które chronią przed zgłoszeniami</b><ul style="margin:6px 0 0;padding-left:18px"><li>Odpisuj w ciągu dnia, nawet krótko. Brak odpowiedzi złości.</li><li>Nie odmawiaj samym „nie”. Zawsze daj kontrofertę albo podziękuj.</li><li>Nie kłóć się i nie tłumacz w kółko. Jedna spokojna wiadomość wystarczy.</li><li>Na groźby i szantaż nie ulegaj. Odpisz raz spokojnie, potem zablokuj, zgłoś przez profil i zapisz w Pulsie „Ktoś mnie nęka”.</li><li>Wszystko tylko przez Vinted, nigdy poza.</li></ul></div>
@@ -399,6 +399,10 @@ kubek ikea"></textarea>
 <button class="btn alt" id="nz-go" type="button">Policz ofertę na zestaw</button>
 <div id="nz-r"></div>
 </div>
+<h2>Ryzyko kupującego</h2>
+<p class="hint">Zaznacz, co pasuje do osoby, z którą piszesz.</p>
+<div class="chk" id="rk"><label><input type="checkbox" value="15"> Nowe konto albo 0 ocen</label><label><input type="checkbox" value="15"> Ma negatywne oceny</label><label><input type="checkbox" value="15"> Oferta poniżej 60% ceny</label><label><input type="checkbox" value="15"> Naciska, pogania, wraca kilka razy</label><label><input type="checkbox" value="15"> Był niemiły albo straszy zgłoszeniem</label><label><input type="checkbox" value="30"> Chce płacić albo pisać poza Vinted</label><label><input type="checkbox" value="15"> Wypytuje, ile tego masz, czy masz więcej sztuk</label></div>
+<div id="rk-r"></div>
 <h2>Wykrywacz oszustw</h2>
 <p class="hint">Wklej wiadomość od kupującego albo sprzedającego.</p>
 <textarea id="sc-t" rows="4" placeholder="np. Zapłacę BLIKIEM, podaj numer na WhatsApp"></textarea>
@@ -733,7 +737,7 @@ const sh=sf.filter(i=>i.w);if(sh.length)h+='<div class="day">Sprzedane</div>'+sh
 $('plan').innerHTML=h||'<div class="empty">Nic nie pasuje do wyszukiwania.</div>'};
 $('plan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=items.find(x=>x.id==b.dataset.id);if(!i)return;const a=b.dataset.a;
 if(a==='cp')copy(i.d);
-if(a==='ship'){i.w=1;store();renderPlan();toast('Odhaczone')}
+if(a==='ship'){i.w=1;i.wd=today();store();renderPlan();toast('Odhaczone. Zachowaj zdjęcie paczki i potwierdzenie nadania, to dowód przy sporze')}
 if(a==='drop'){if(i.c)i.c=r5(i.c*.9);i.dr=today();store();renderPlan();toast('Zapisane')}
 if(a==='next'){if(i.kind==='lot'&&items.some(x=>x.kind==='lot'&&x.s===1)){toast('Najpierw sprzedaj wystawioną paczkę');return}if(items.filter(x=>x.on===today()).length>=limitDzis()&&!b.dataset.c){b.dataset.c=1;b.textContent='Limit na dziś! Na pewno?';b.style.borderColor='var(--acc)';b.style.color='var(--acc)';toast('Dzienny limit osiągnięty, lepiej jutro');return}i.on=today();i.s=1;if(items.filter(x=>x.on===today()).length>limitDzis())toast('Uwaga: dziś już ponad limit');store();renderPlan()}
 if(a==='zg'){if(i.zg)delete i.zg;else{i.zg=today();addEv('zgl');toast('Zapisane. Tryb ochronny: limit 2 dziennie')}store();renderPlan()}
@@ -874,9 +878,11 @@ pozno:['Sorki, że dopiero teraz, nie miałem jak zajrzeć. Dalej aktualne.','He
 zlosc:['Rozumiem. Rzecz jest opisana tak, jak jest, z wadami na zdjęciach. Jak nie pasuje, to nie ma problemu.','Okej, rozumiem. Wszystko jest w opisie i na zdjęciach, także spokojnie, jak nie pasuje, to żaden problem.'],
 grozi:['Wszystko jest zgodnie z zasadami Vinted, to moje prywatne rzeczy. Cena zostaje, jak nie pasuje, to spoko. Pozdrawiam.','Rozumiem, ale cena zostaje. To moje rzeczy, wszystko zgodnie z zasadami. Miłego dnia.'],
 poza:['Wolę normalnie przez Vinted, tak jest bezpieczniej dla nas obu. Kup przez przycisk, wtedy od razu wysyłam.','Tylko przez Vinted, wtedy jesteśmy oboje chronieni. Jak coś, kupuj normalnie przez aplikację.'],
+spor:['Przykro mi, że coś nie pasuje. Rzecz była opisana z wadami i sfotografowana przed wysyłką, mam też zdjęcie spakowanej paczki. Zgłoś to proszę przez Vinted, przez „Mam problem z zamówieniem”, wtedy wszystko załatwimy normalnie.','Rozumiem. Mam zdjęcia rzeczy i paczki sprzed wysyłki, więc spokojnie to wyjaśnimy. Zgłoś proszę przez Vinted w zamówieniu, tam to rozwiążemy.'],
+ile:['Nie, to moja jedna rzecz, sprzedaję, bo już jej nie używam.','Mam tylko tę jedną, to moje, z szafy.'],
 rezerw:['Mogę potrzymać do jutra, potem już normalnie. Daj znać.','Do jutra mogę zarezerwować, dłużej niestety nie, bo inni też pytają.']};
 let t=fresh('sp-'+k,M[k]);t=t.replace('nie miałem',g('nie miałem','nie miałam'));
-const extra=k==='grozi'?'<div class="warn mid">Po tej wiadomości nie odpisuj dalej. Zablokuj tę osobę, zgłoś przez jej profil i zapisz w Pulsie „Ktoś mnie nęka”.</div>':k==='zlosc'?'<div class="warn mid">Jedna wiadomość i koniec rozmowy. Nie tłumacz się w kółko.</div>':'';
+const extra=k==='spor'?'<div class="warn mid">Nie oddawaj pieniędzy poza Vinted i nie zgadzaj się na zwrot w wiadomościach. Wszystko przez zamówienie w Vinted. Wyślij Vinted zdjęcia rzeczy i paczki.</div>':k==='ile'?'<div class="warn mid">Takie pytanie może sprawdzać, czy jesteś sklepem. Odpowiadaj zgodnie z prawdą, krótko, bez „mam też inne rozmiary”.</div>':k==='grozi'?'<div class="warn mid">Po tej wiadomości nie odpisuj dalej. Zablokuj tę osobę, zgłoś przez jej profil i zapisz w Pulsie „Ktoś mnie nęka”.</div>':k==='zlosc'?'<div class="warn mid">Jedna wiadomość i koniec rozmowy. Nie tłumacz się w kółko.</div>':'';
 $('sp-r').innerHTML=`<div class="out"><p class="d">${esc(t)}</p></div>${extra}<div class="btns"><button class="btn alt" id="sp-cp" type="button">Kopiuj</button></div>`;$('sp-cp').onclick=()=>copy(t)};
 /* ===== zgłoszenia: dziennik, tryb ochronny, obrona ===== */
 const EVN={zgl:'Vinted zgłosił albo ukrył ogłoszenie',ostrz:'Ostrzeżenie od Vinted',wer:'Prośba o weryfikację',konf:'Konflikt z kupującym',nek:'Ktoś mnie nęka'};
@@ -923,6 +929,13 @@ if(act.length>=3){const weak=act.filter(i=>i.f&&odpor(i.f,i.stan,i.od).n<4).leng
 s=Math.max(0,Math.min(100,s));
 const st=s>=80?['Spokojnie','var(--ok)','Idziesz dobrze. Tak trzymaj.']:s>=60?['Uważaj','var(--warn)','Kilka rzeczy do poprawy, zrób je w pierwszej kolejności.']:['Ryzyko','var(--acc)','Zwolnij i popraw to, co niżej, zanim wystawisz coś nowego.'];
 return{s,st,R,stats:{td,per,sum7,max7,n30,z30,ny,zy,act:act.length}}};
+$('rk').addEventListener('change',()=>{const v=[...$('rk').querySelectorAll('input:checked')].reduce((a,e)=>a+ +e.value,0);
+const [c,t,r]=v>=45?['bad','Wysokie ryzyko','Nie schodź z ceny pod presją. Odpisz raz spokojnie albo wcale. Wszystko tylko przez Vinted. Przed wysyłką zrób zdjęcia rzeczy i paczki. Jeśli jest niemiły, zablokuj i zapisz w Pulsie.']:v>=15?['mid','Uważaj','Bądź uprzejmy i konkretny, bez dyskusji. Zdjęcia rzeczy i paczki przed wysyłką.']:['good','Zwykły kupujący','Normalnie, uprzejmie, odpisz w ciągu dnia.'];
+$('rk-r').innerHTML=v?`<div class="warn ${c}"><b>${t}</b><br>${r}</div>`:''});
+const tydzien=()=>{const W=(a,b)=>{const L=items.filter(i=>i.on&&daysSince(i.on)>=a&&daysSince(i.on)<b).length,S=items.filter(i=>i.s===2&&i.sd&&daysSince(i.sd)>=a&&daysSince(i.sd)<b),dni=new Set(items.filter(i=>i.on&&daysSince(i.on)>=a&&daysSince(i.on)<b).map(i=>i.on)).size,E=evs().filter(e=>daysSince(e.d)>=a&&daysSince(e.d)<b).length;return{L,S:S.length,Z:S.reduce((x,i)=>x+(+i.zl||0),0),dni,E}};
+const a=W(0,7),b=W(7,14),ar=(x,y)=>x>y?' ↑':x<y?' ↓':'';
+const ocena=a.E?'Były sygnały, trzymaj tryb ostrożny.':a.dni>=6?'Za mało dni przerwy.':a.L>b.L*1.5&&a.L>6?g('Przyspieszyłeś','Przyspieszyłaś')+', wróć do spokojnego tempa.':'Spokojny tydzień, tak trzymaj.';
+return`<h2>Raport tygodnia</h2><div class="kpi"><div><b>${a.L}${ar(a.L,b.L)}</b><span>wystawione (poprz. ${b.L})</span></div><div><b>${a.S}${ar(a.S,b.S)}</b><span>sprzedane, ${a.Z} zł</span></div><div><b>${7-a.dni}</b><span>dni przerwy</span></div></div><p class="hint" style="margin-top:6px">${esc(ocena)}${a.E?' Sygnały w tym tygodniu: '+a.E+'.':''}</p>`};
 const rv=()=>{const w=items.filter(i=>i.s<2&&i.kind==='item'&&odpor(i.f,i.stan,i.od).n<5);return`<h2>Przegląd na zapas</h2>${w.length?`<p class="hint" style="margin:0 0 8px">Te ogłoszenia słabiej bronią się przy zgłoszeniu. Popraw je, zanim ktoś zgłosi.</p>`+w.map(i=>{const o=odpor(i.f,i.stan,i.od);return`<div class="item"><div class="top"><div><b>${esc(i.t)}</b><small>${o.n}/5, brakuje: ${esc(o.L.filter(x=>!x[0]).map(x=>x[1].toLowerCase()).join(', '))}</small></div></div><div class="acts">${i.f?`<button data-pe="${i.id}" type="button">Popraw</button>`:''}</div></div>`}).join(''):'<div class="warn good">Wszystkie ogłoszenia mają 5/5. Przy zgłoszeniu masz się czym bronić.</div>'}`};
 const renderPuls=()=>{const P=puls(),[lab,col,txt]=P.st,S=P.stats;
 const bad=P.R.filter(r=>r.lvl==='bad'),mid=P.R.filter(r=>r.lvl==='mid');
@@ -931,6 +944,7 @@ $('pl').innerHTML=`<div class="score"><b style="color:${col}">${P.s}</b><div sty
 <div class="kpi" style="margin-top:12px"><div><b>${S.td}/${S.per}</b><span>dziś wystawione</span></div><div><b>${S.sum7}</b><span>w 7 dni</span></div><div><b>${S.n30}</b><span>sprzedaży w 30 dni</span></div></div>
 ${todo.length?'<h2>Co zrobić teraz</h2>'+todo.map((r,i)=>`<div class="tip"><b>${i+1}. ${esc(r.rada)}</b><p>${esc(r.msg)}</p></div>`).join(''):'<div class="warn good">Nic do poprawy. Wystawiaj według planu, kilka rzeczy dziennie.</div>'}
 ${P.R.length>3?'<h2>Wszystko, co widzę</h2><div class="warn mid"><ul>'+P.R.map(r=>'<li>'+esc(r.msg)+'</li>').join('')+'</ul></div>':''}
+${tydzien()}
 ${rv()}
 <h2>Dziennik sygnałów</h2><p class="hint" style="margin:0 0 8px">Coś się stało? Kliknij. Po poważnym sygnale włączy się tryb ochronny na 14 dni.</p>
 <div class="acts">${Object.entries(EVN).map(([k,v])=>`<button data-ev="${k}" type="button">${v}</button>`).join('')}</div>
@@ -990,7 +1004,7 @@ const T2=[['Oszczędzaj czas: zniżki na zestawy','W ustawieniach Vinted włącz
 const tip=([b,p])=>`<div class="tip"><b>${esc(b)}</b><p>${esc(p)}</p></div>`;
 $('tips1').innerHTML=T1.map(tip).join('');$('tips2').innerHTML=T2.map(tip).join('');
 /* ===== ekran startowy, menu i aktualizacje ===== */
-const APP_VERSION='3.5';
+const APP_VERSION='3.6';
 const PWA=(location.protocol==='https:'&&location.hostname.endsWith('github.io'))||location.hostname==='localhost';
 $('ver').textContent='Wersja '+APP_VERSION;$('ver2').textContent='Wersja aplikacji: '+APP_VERSION+'. Aktualizacje pobierają się same przy uruchomieniu.';
 $('st-v').textContent='wersja '+APP_VERSION;

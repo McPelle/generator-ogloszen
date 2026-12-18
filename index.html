@@ -328,6 +328,8 @@ kubek ikea"></textarea>
 </div>
 <label for="p-dzien">Ile rzeczy wystawiać dziennie</label>
 <select id="p-dzien"><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+<label>Dni przerwy w tygodniu</label>
+<div class="chk" id="p-rest"><label><input type="checkbox" value="1"> Pn</label><label><input type="checkbox" value="2"> Wt</label><label><input type="checkbox" value="3"> Śr</label><label><input type="checkbox" value="4"> Cz</label><label><input type="checkbox" value="5"> Pt</label><label><input type="checkbox" value="6"> So</label><label><input type="checkbox" value="0"> Nd</label></div>
 <p class="hint" id="p-info"></p>
 <div id="mix"></div>
 <div class="out" id="year"></div>
@@ -706,11 +708,11 @@ const FOTO={buty:'Oba buty z boku, podeszwy, środek z wkładką, metka z rozmia
 const fotoFor=k=>ODZ.includes(k)?'Na wieszaku albo na płasko w domu, przód i tył, metka z marką i rozmiarem, materiał z bliska, wady z bliska. Bez białego tła jak w sklepie.':(FOTO[k]||FOTO.inne);
 
 /* ===== generowanie ===== */
-const show=()=>{cur=mode==='item'?genItem():genLot();$('o-t').textContent=cur.t;$('o-d').textContent=cur.d;$('o-p').textContent=cur.p;{const z=mode==='item'?sezon(cur.kat,cur.co):null;$('o-z').hidden=!z;if(z){$('o-z').className='warn '+(z.ok?'good':'mid');$('o-z').textContent=z.t}}$('o-f').textContent=mode==='item'?fotoFor(cur.kat):'Jedno zdjęcie całej paczki i jedno z bliska, żeby było widać, co to.';renderAssess(assess(cur));$('res').hidden=false;$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
+const show=()=>{cur=mode==='item'?genItem():genLot();$('o-t').textContent=cur.t;$('o-d').textContent=cur.d;$('o-p').textContent=cur.p;{const z=mode==='item'?sezon(cur.kat,cur.co):null;$('o-z').hidden=!z;if(z){$('o-z').className='warn '+(z.ok?'good':'mid');$('o-z').textContent=z.t}}$('o-f').textContent=mode==='item'?fotoFor(cur.kat)+' Do tego jedno zdjęcie, na którym widać, że rzecz była używana (np. lekkie zmechacenie, przetarcie, wygnieciona wkładka). To najlepszy dowód przy zgłoszeniu.':'Jedno zdjęcie całej paczki i jedno z bliska, żeby było widać, co to.';renderAssess(assess(cur));$('res').hidden=false;$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
 $('gen').onclick=show;$('again').onclick=show;
 $('cp-t').onclick=()=>cur&&copy(cur.t);$('cp-d').onclick=()=>cur&&copy(cur.d);$('cp-a').onclick=()=>copy($('appeal').textContent);
 $('ap-f').onclick=()=>{const all=items.filter(i=>i.kind==='item'),used=all.filter(i=>i.stan!=='nzm'&&i.stan!=='nbm').length,sold=items.filter(i=>i.s===2).length,kats=[...new Set(all.map(i=>KATN[i.kat]).filter(Boolean))].slice(0,4).join(', ').toLowerCase();
-$('appeal').textContent=`Dzień dobry,\nmoje konto zostało zablokowane albo ogłoszenia zgłoszone jako działalność komercyjna. Jestem osobą prywatną i nie prowadzę firmy. Sprzedaję swoje rzeczy po porządkach w domu${kats?', głównie '+kats:''}. ${all.length?`Z ${all.length} rzeczy, które sprzedaję, ${used} to rzeczy używane przeze mnie. `:''}${sold?`Do tej pory ${g('sprzedałem','sprzedałam')} ${sold}, wystawiam po kilka dziennie, bez hurtu i bez kupowania na odsprzedaż. `:''}W opisach podaję, jak długo ${g('używałem','używałam')} rzeczy i dlaczego sprzedaję, a zdjęcia robię sam w domu. Mogę przesłać dodatkowe zdjęcia albo odpowiedzieć na pytania. Proszę o ponowne sprawdzenie, a jeśli decyzja zostanie utrzymana, o wskazanie konkretnego powodu.\nPozdrawiam\nImię i nazwisko\nNazwa użytkownika`;toast('Uzupełnione z planu')};
+$('appeal').textContent=`Dzień dobry,\nmoje konto zostało zablokowane albo ogłoszenia zgłoszone jako działalność komercyjna. Jestem osobą prywatną i nie prowadzę firmy. Sprzedaję swoje rzeczy po porządkach w domu${kats?', głównie '+kats:''}. ${all.length?`Z ${all.length} rzeczy, które sprzedaję, ${used} to rzeczy używane przeze mnie. `:''}${sold?`Do tej pory ${g('sprzedałem','sprzedałam')} ${sold}, wystawiam po kilka dziennie, bez hurtu i bez kupowania na odsprzedaż. `:''}${(n5=>n5?`Mam ${n5} pozytywnych ocen od kupujących, bez sporów. `:'')(items.filter(i=>i.oc===5).length)}W opisach podaję, jak długo ${g('używałem','używałam')} rzeczy i dlaczego sprzedaję, a zdjęcia robię sam w domu. Mogę przesłać dodatkowe zdjęcia albo odpowiedzieć na pytania. Proszę o ponowne sprawdzenie, a jeśli decyzja zostanie utrzymana, o wskazanie konkretnego powodu.\nPozdrawiam\nImię i nazwisko\nNazwa użytkownika`;toast('Uzupełnione z planu')};
 const FIELDS=['i-kup','i-dow','i-par','i-fot','i-co','i-kat','i-marka','i-rozm','i-kolor','i-mat','i-kroj','i-wkl','i-pud','i-dzial','i-zest','i-stan','i-ile','i-czemu','i-wady','i-wym','i-od','i-dym','i-zw','i-cena','i-dl','l-co','l-ile','l-rozm','l-skad','l-stan','l-koszt','l-uwagi'];
 const getF=()=>Object.fromEntries(FIELDS.map(i=>[i,$(i).type==='checkbox'?$(i).checked:$(i).value]));
 const setF=f=>{FIELDS.forEach(i=>{if(f&&i in f){if($(i).type==='checkbox')$(i).checked=f[i];else $(i).value=f[i]}});showK()};
@@ -720,8 +722,11 @@ if(editId){const i=items.find(x=>x.id===editId);if(i)Object.assign(i,rec);editId
 store();clearF();$('res').hidden=true;cur=null;document.querySelector('main').scrollTop=0};
 
 /* ===== plan ===== */
+const restDays=()=>ls.get('vg-rest',[3]);
+const isRest=n=>{const d=new Date();d.setDate(d.getDate()+n);return restDays().includes(d.getDay())};
 const dayName=n=>{if(n===0)return'Dziś';if(n===1)return'Jutro';const d=new Date();d.setDate(d.getDate()+n);return cap(d.toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'}))};
 $('p-dzien').value=String(ls.get('vg-perday',3));
+{const rb=[...$('p-rest').querySelectorAll('input')];rb.forEach(x=>x.checked=restDays().includes(+x.value));$('p-rest').addEventListener('change',()=>{const v=rb.filter(x=>x.checked).map(x=>+x.value);if(v.length>3){toast('Najwyżej 3 dni przerwy');rb.forEach(x=>x.checked=restDays().includes(+x.value));return}ls.set('vg-rest',v);renderPlan()})}
 $('p-dzien').onchange=()=>{ls.set('vg-perday',+$('p-dzien').value);renderPlan()};
 $('p-q').addEventListener('input',()=>renderPlan());
 const ST=['do wystawienia','wystawione','sprzedane'];
@@ -730,6 +735,7 @@ const card=(i,pre='')=>`<div class="item">${thumb(i)}<div class="top"><div><b>${
 ${i.s===0?`<button data-a="next" data-id="${i.id}" type="button">Wystawiłem</button>`:''}
 ${i.s===1&&!i.ask?`<button data-a="ask" data-id="${i.id}" type="button">Sprzedane</button>`:''}
 ${i.s===1?`<button data-a="zg" data-id="${i.id}" type="button">${i.zg?'Schowaj wyjaśnienie':'Zgłosili / ukryli'}</button>`:''}
+${i.s===2?`<button data-a="oc" data-id="${i.id}" type="button">${i.oc===5?'Ocena 5★ ✓':i.oc?'Ocena słabsza':'Ocena od kupującego'}</button>`:''}
 ${i.s===2&&!i.w?`<button data-a="ship" data-id="${i.id}" type="button">Wysłane</button>`:''}
 ${i.drop?`<button data-a="drop" data-id="${i.id}" type="button">${i.c?'Obniżyłem do '+r5(i.c*.9)+' zł':'Obniżyłem'}</button>`:''}
 ${i.s<2?`<button data-a="qe" data-id="${i.id}" type="button">${i.qe?'Zamknij':'Popraw tekst'}</button>`:''}
@@ -754,12 +760,12 @@ const per=limitDzis(),t=today(),q=$('p-q').value.trim().toLowerCase();
 const all=items,todoA=all.filter(i=>i.s===0&&i.kind!=='lot'),lots=all.filter(i=>i.s===0&&i.kind==='lot'),lotOn=all.some(i=>i.kind==='lot'&&i.s===1),on=all.filter(i=>i.s===1),sold=all.filter(i=>i.s===2);
 $('k-todo').textContent=todoA.length+lots.length;$('k-on').textContent=on.length;$('k-sold').textContent=sold.length;
 const doneToday=all.filter(i=>i.on===t).length,left=Math.max(0,per-doneToday);
-const days=todoA.length?Math.ceil(Math.max(0,todoA.length-left)/per)+(left?1:0):0;
-$('p-info').textContent=doneToday>=per?`Dziś ${g('wystawiłeś','wystawiłaś')} już ${doneToday}. Na dziś wystarczy, reszta jutro.`:`Dziś możesz wystawić jeszcze ${left}.`+(todoA.length?(days<=1?' Wszystko z listy wystawisz dziś.':` Wszystko z listy wystawisz w ${days} dni.`):'');
+const days=todoA.length&&!isRest(0)?Math.ceil(Math.max(0,todoA.length-left)/per)+(left?1:0):0;
+$('p-info').textContent=isRest(0)?'Dziś dzień przerwy. Odpisuj na wiadomości i wysyłaj paczki, ale nic nie wystawiaj.':doneToday>=per?`Dziś ${g('wystawiłeś','wystawiłaś')} już ${doneToday}. Na dziś wystarczy, reszta jutro.`:`Dziś możesz wystawić jeszcze ${left}.`+(todoA.length?(days<=1?' Wszystko z listy wystawisz dziś.':` Wszystko z listy wystawisz w ${days} dni.`):'');
 if(!all.length){$('plan').innerHTML='<div class="empty">Plan jest pusty. Napisz ogłoszenie w zakładce Nowe i kliknij „Dodaj do planu”.</div>';return}
 const m=i=>!q||(i.t+' '+i.d).toLowerCase().includes(q);
 let h='',k=0,day=0;
-while(k<todoA.length){const n=day===0?left:per;if(n>0){const part=todoA.slice(k,k+n).filter(m);if(part.length)h+=`<div class="day">${dayName(day)}</div>`+part.map(i=>card(i)).join('');k+=n}day++;if(day>400)break}
+while(k<todoA.length){const n=isRest(day)?0:day===0?left:per;if(n>0){const part=todoA.slice(k,k+n).filter(m);if(part.length)h+=`<div class="day">${dayName(day)}</div>`+part.map(i=>card(i)).join('');k+=n}day++;if(day>400)break}
 const lf=lots.filter(m);if(lf.length)h+='<div class="day">Paczki resztek, jedna naraz</div><p class="hint">'+(lotOn?'Jedna paczka jest wystawiona. Następna po jej sprzedaży.':'Teraz wystaw tylko pierwszą.')+'</p>'+lf.map(l=>card(l,lotOn||l!==lots[0]?'Później: ':'Teraz: ')).join('');
 const of=on.filter(m),sf=sold.filter(m);
 const ship=sf.filter(i=>!i.w),dr=of.filter(longOn),rest=of.filter(i=>!longOn(i));
@@ -775,6 +781,7 @@ if(a==='drop'){if(i.c)i.c=r5(i.c*.9);i.dr=today();store();renderPlan();toast('Za
 if(a==='next'){if(i.kind==='lot'&&items.some(x=>x.kind==='lot'&&x.s===1)){toast('Najpierw sprzedaj wystawioną paczkę');return}if(items.filter(x=>x.on===today()).length>=limitDzis()&&!b.dataset.c){b.dataset.c=1;b.textContent='Limit na dziś! Na pewno?';b.style.borderColor='var(--acc)';b.style.color='var(--acc)';toast('Dzienny limit osiągnięty, lepiej jutro');return}const w=markOn(i);if(items.filter(x=>x.on===today()).length>limitDzis())toast('Uwaga: dziś już ponad limit');else if(w)toast(w);store();renderPlan()}
 if(a==='zg'){if(i.zg)delete i.zg;else{i.zg=today();addEv('zgl');toast('Zapisane. Tryb ochronny: limit 2 dziennie')}store();renderPlan()}
 if(a==='cpz')copy(obrona(i));
+if(a==='oc'){i.oc=i.oc===5?3:i.oc===3?0:5;if(!i.oc)delete i.oc;store();renderPlan();toast(i.oc===5?'Ocena 5★ zapisana, to dowód dla Vinted':i.oc?'Zapisana słabsza ocena':'Usunięte')}
 if(a==='qe'){i.qe=!i.qe;renderPlan()}
 if(a==='qes'){const v=$('qe-'+i.id).value.trim();if(v){i.d=v;delete i.qe;store();renderPlan();toast('Zapisane')}}
 if(a==='ask'){i.ask=1;renderPlan();const f=$('zl-'+i.id);f&&f.focus()}
@@ -799,13 +806,13 @@ const ODST=45;/* minut między wystawieniami */
 const ostatnie=()=>Math.max(0,...items.filter(x=>x.on===today()&&x.ont).map(x=>x.ont));
 const minOd=()=>{const o=ostatnie();return o?Math.floor((Date.now()-o)/60000):999};
 const markOn=i=>{const m=minOd();i.s=1;i.on=today();i.ont=Date.now();return m<ODST?`Wystawione. Następną daj za ok. ${ODST-m} min, nie wszystko naraz.`:null};
-const todayList=()=>{const per=limitDzis(),left=Math.max(0,per-items.filter(i=>i.on===today()).length);
+const todayList=()=>{const per=limitDzis(),left=isRest(0)?0:Math.max(0,per-items.filter(i=>i.on===today()).length);
 const pool=items.filter(i=>i.s===0&&i.kind!=='lot'&&!dzSkip.includes(i.id)),used=new Set(items.filter(i=>i.on===today()).map(i=>(i.marka||'')+'|'+i.kat)),a=[];
 for(const pass of [0,1])for(const i of pool){if(a.length>=left||a.includes(i))continue;const k=(i.marka||'')+'|'+i.kat;if(pass||!used.has(k)){a.push(i);used.add(k)}}
 if(a.length<left&&!items.some(i=>i.kind==='lot'&&i.s===1)){const l=items.find(i=>i.s===0&&i.kind==='lot'&&!dzSkip.includes(i.id));if(l&&items.filter(i=>i.s===2&&i.kind==='item').length>=3)a.push(l)}
 return{a,left}};
 const renderDzis=()=>{const{a,left}=todayList(),done=items.filter(i=>i.on===today()).length;
-if(!a.length){$('dz').innerHTML=`<div class="tip"><b>${left?'Na dziś nie ma nic w planie':'Na dziś wystarczy'}</b><p>${left?'Dodaj rzeczy w zakładce Nowe albo całą listą.':`${g('Wystawiłeś','Wystawiłaś')} dziś ${done}. Reszta jutro, tak jest bezpieczniej.`}</p></div>`+(dzSkip.length?'<button class="btn alt" id="dz-r" type="button">Pokaż pominięte</button>':'');const r=$('dz-r');if(r)r.onclick=()=>{dzSkip=[];renderDzis()};return}
+if(!a.length){$('dz').innerHTML=`<div class="tip"><b>${isRest(0)?'Dziś dzień przerwy':left?'Na dziś nie ma nic w planie':'Na dziś wystarczy'}</b><p>${isRest(0)?'Zwykła osoba nie wystawia codziennie. Odpisuj i wysyłaj, a wystawianie jutro.':left?'Dodaj rzeczy w zakładce Nowe albo całą listą.':`${g('Wystawiłeś','Wystawiłaś')} dziś ${done}. Reszta jutro, tak jest bezpieczniej.`}</p></div>`+(dzSkip.length?'<button class="btn alt" id="dz-r" type="button">Pokaż pominięte</button>':'');const r=$('dz-r');if(r)r.onclick=()=>{dzSkip=[];renderDzis()};return}
 const i=a[0];
 const mo=minOd(),od=i.kind==='item'&&i.f?odpor(i.f,i.stan,i.od):null;
 const hr=new Date().getHours(),pora=hr<7||hr>=23?'Późno w nocy. Ludzie nie wystawiają o tej porze masowo, lepiej rano.':'';
@@ -1047,7 +1054,7 @@ const T2=[['Oszczędzaj czas: zniżki na zestawy','W ustawieniach Vinted włącz
 const tip=([b,p])=>`<div class="tip"><b>${esc(b)}</b><p>${esc(p)}</p></div>`;
 $('tips1').innerHTML=T1.map(tip).join('');$('tips2').innerHTML=T2.map(tip).join('');
 /* ===== ekran startowy, menu i aktualizacje ===== */
-const APP_VERSION='3.9';
+const APP_VERSION='4.0';
 const PWA=(location.protocol==='https:'&&location.hostname.endsWith('github.io'))||location.hostname==='localhost';
 $('ver').textContent='Wersja '+APP_VERSION;$('ver2').textContent='Wersja aplikacji: '+APP_VERSION+'. Aktualizacje pobierają się same przy uruchomieniu.';
 $('st-v').textContent='wersja '+APP_VERSION;

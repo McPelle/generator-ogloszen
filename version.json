@@ -1,5 +1,5 @@
 {
- "version": "3.9",
+ "version": "4.0",
  "files": [
   "./",
   "index.html",
@@ -9,7 +9,8 @@
   "icons/icon-180.png"
  ],
  "notes": [
-  "Nowe: „Sprawdź ogłoszenie, które już wisi”, wklejasz stary opis z Vinted i widzisz, co ściąga zgłoszenia.",
-  "Wystawiam dziś: podpowiedź, kiedy ludzie najczęściej przeglądają Vinted."
+  "Plan: dni przerwy w tygodniu (domyślnie środa), w tym dniu aplikacja nic nie każe wystawiać.",
+  "Sprzedane: zapisujesz oceny od kupujących, liczba ocen 5★ trafia do odwołania jako dowód.",
+  "Zdjęcia: przy każdej rzeczy podpowiedź ujęcia, które pokazuje, że rzecz była używana."
  ]
 }

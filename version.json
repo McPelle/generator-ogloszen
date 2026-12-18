@@ -1,5 +1,5 @@
 {
- "version": "4.6",
+ "version": "4.7",
  "files": [
   "./",
   "index.html",
@@ -9,8 +9,9 @@
   "icons/icon-180.png"
  ],
  "notes": [
-  "Konto na krawędzi: w Pulsie ustaw, ile masz ostrzeżeń od Vinted. Przy 2 aplikacja pilnuje bardzo ostrych zasad.",
-  "Plan ostatniej szansy z odhaczaniem i prośbą do Vinted o powody ostrzeżeń.",
-  "Przez 30 dni po blokadzie 1 rzecz dziennie, potem najwyżej 2 dziennie i 8 w tygodniu, tylko używane z 5/5, bez resztek i nowych."
+  "Trzy etapy konta: czyste, po blokadzie 7 dni, po blokadzie 30 dni. Każdy ma własne limity, plan i blokady.",
+  "Stan „trwa blokada” z odliczaniem: aplikacja nie pozwala wtedy nic wystawiać.",
+  "Teczka na wypadek bana: od bana na stałe odwołujesz się tylko raz, więc wszystko przygotowujesz wcześniej.",
+  "Wykrywanie shadowbanu: wpisujesz wyświetlenia ogłoszeń, aplikacja ostrzega przy podejrzanym spadku."
  ]
 }

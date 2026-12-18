@@ -156,6 +156,10 @@ header,:root[data-theme=dark] header{background:linear-gradient(160deg,#fff0d4 0
 .warn.bad{background:#ffe9e4;color:#8a2412}.warn.mid{background:#fff4d9;color:#6e4c00}.warn.good{background:#e6f5ea;color:#1f5a37}
 .tag.s0{background:#f7efe3}
 input,select,textarea{background:#fff;color:#231c14}
+
+/* menu: jedno przewijanie */
+.st{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+body.mo>header,body.mo>main,body.mo>nav{display:none}
 </style>
 </head>
 <body>
@@ -849,11 +853,12 @@ const T2=[['Oszczędzaj czas: zniżki na zestawy','W ustawieniach Vinted włącz
 const tip=([b,p])=>`<div class="tip"><b>${esc(b)}</b><p>${esc(p)}</p></div>`;
 $('tips1').innerHTML=T1.map(tip).join('');$('tips2').innerHTML=T2.map(tip).join('');
 /* ===== ekran startowy, menu i aktualizacje ===== */
-const APP_VERSION='2.8';
+const APP_VERSION='2.9';
 const PWA=(location.protocol==='https:'&&location.hostname.endsWith('github.io'))||location.hostname==='localhost';
 $('ver').textContent='Wersja '+APP_VERSION;$('ver2').textContent='Wersja aplikacji: '+APP_VERSION+'. Aktualizacje pobierają się same przy uruchomieniu.';
 $('st-v').textContent='wersja '+APP_VERSION;
 const vNum=v=>String(v).split('.').map(Number).reduce((a,x,i)=>a+x/1000**i,0);
+{const st=$('st'),sync=()=>{document.body.classList.toggle('mo',!st.hidden);if(!st.hidden)st.scrollTop=0;else{const m=document.querySelector('main');m&&m.scrollTop}};new MutationObserver(sync).observe(st,{attributes:true,attributeFilter:['hidden']});sync()}
 const T={el:$('st'),s:$('st-s'),b:$('st-b'),pb:$('st-pb'),n:$('st-n'),m:$('st-m'),v:$('st-v')};
 const bar=p=>{T.b.style.width=Math.max(0,Math.min(100,p))+'%'};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));

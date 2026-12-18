@@ -1,1 +1,1 @@
-{"version":"2.3","files":["./","index.html","manifest.json","icons/icon-192.png","icons/icon-512.png","icons/icon-180.png"],"notes":["Ekran startowy z numerem wersji i paskiem aktualizacji","Menu główne: Nowe ogłoszenie, Plan, Nick, Odpowiedzi, Porady","Przycisk Menu w nagłówku"]}
+{"version":"2.4","files":["./","index.html","manifest.json","icons/icon-192.png","icons/icon-512.png","icons/icon-180.png"],"notes":["Przycisk Wstecz w lewym górnym rogu","Gest przesunięcia od lewej krawędzi cofa do poprzedniej zakładki","Z pierwszej zakładki Wstecz wraca do menu"]}

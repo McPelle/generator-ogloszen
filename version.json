@@ -1,5 +1,5 @@
 {
- "version": "4.0",
+ "version": "4.1",
  "files": [
   "./",
   "index.html",
@@ -9,8 +9,14 @@
   "icons/icon-180.png"
  ],
  "notes": [
-  "Plan: dni przerwy w tygodniu (domyślnie środa), w tym dniu aplikacja nic nie każe wystawiać.",
-  "Sprzedane: zapisujesz oceny od kupujących, liczba ocen 5★ trafia do odwołania jako dowód.",
-  "Zdjęcia: przy każdej rzeczy podpowiedź ujęcia, które pokazuje, że rzecz była używana."
+  "Moje odpowiedzi: zapisujesz własne odpowiedzi na częste pytania.",
+  "Ekran tytułowy: dzień przerwy, tryb ochronny i dni bez sygnałów.",
+  "Kopia do pliku i wczytywanie z pliku, lista sprzedaży CSV do skarbówki.",
+  "Cel: ile chcesz odzyskać, z paskiem postępu. Najlepszy dzień sprzedaży.",
+  "Ocena łapie kontakt i płatność poza Vinted, rzeczy zakazane albo ograniczone i tę samą rzecz sprzedaną niedawno.",
+  "Marki często podrabiane: podpowiedź zdjęcia metki z kodem.",
+  "Gdzie leży: miejsce rzeczy w domu, widoczne w Planie i Wystawiam dziś.",
+  "Plan: filtry, cofnij usunięcie, data końca wystawiania, kwota sprzedaży wpisana z ceny.",
+  "Porady: co wystawiać w tym miesiącu."
  ]
 }

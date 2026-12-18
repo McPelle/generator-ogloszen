@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Generator ogłoszeń</title>
+<meta name="claude:search" content="Aplikacja na telefon do pisania ogłoszeń sprzedaży używanych rzeczy osobistych na Vinted. Wpisujesz rzecz, dostajesz tytuł i naturalny opis do skopiowania, a sprawdzarka ostrzega przed zwrotami brzmiącymi jak sklep. Planer rozkłada wystawianie na kilka rzeczy dziennie, liczy sprzedaż w roku i ostrzega przed zbyt dużą liczbą nowych rzeczy lub jednej marki. Ma też tryb paczek zbiorczych na resztki po remoncie, wystawianych w kolejce po jednej, z ceną pozwalającą wyjść na zero.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#c99a5b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ogłoszenia">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4efe6,#15130f);--card:light-dark(#fff,#221f19);--ink:light-dark(#1d1b16,#f2ede4);--mute:light-dark(#6b6457,#a69f92);
+--box:light-dark(#c99a5b,#8a6334);--boxd:light-dark(#a87a3e,#6b4a22);--acc:#e2462b;--ok:#2f7d4f;--line:light-dark(#e3dccf,#3a352c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+header{background:var(--box);color:#1d1b16;padding:max(14px,env(safe-area-inset-top)) 16px 14px;position:relative;overflow:hidden}
+header h1{margin:0;font-size:26px;line-height:1.05;font-weight:800}
+header p{margin:4px 0 0;font-size:14px;max-width:30ch}
+header svg{position:absolute;right:-6px;bottom:-14px;width:120px;height:96px}
+main{flex:1;overflow-y:auto;padding:16px 16px 24px}
+.view{display:none;max-width:640px;margin:0 auto}.view.on{display:block}
+nav{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border:0;color:var(--mute);font:600 13px Archivo,sans-serif;padding:8px 4px 10px;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--acc)}
+h2{font-size:20px;margin:22px 0 10px;line-height:1.15}h2:first-child{margin-top:0}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,select,textarea{width:100%;font:16px Archivo,sans-serif;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:46px}
+textarea{min-height:90px;resize:vertical}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;border-radius:9px;min-height:44px;font:700 15px Archivo,sans-serif;background:none;color:var(--ink)}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px #0003}
+.btn{display:block;width:100%;border:0;border-radius:12px;min-height:52px;font:800 17px Archivo,sans-serif;background:var(--acc);color:#fff;margin-top:16px}
+.btn.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-weight:700;font-size:15px;min-height:46px;margin-top:8px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.out{background:var(--card);border-radius:14px;padding:14px;margin-top:16px;border:1.5px solid var(--line)}
+.out h3{margin:0 0 4px;font-size:13px;color:var(--mute);font-weight:600}
+.out .t{font-weight:700;font-size:17px;margin:0 0 12px}
+.out .d{white-space:pre-wrap;margin:0}
+.price{margin-top:10px;font-size:14px;color:var(--mute)}
+.warn{margin-top:12px;border-radius:12px;padding:10px 12px;font-size:14px}
+.warn.bad{background:light-dark(#fde3dd,#3a1d16);color:light-dark(#8a2412,#ffb3a3)}
+.warn.good{background:light-dark(#dff0e4,#16301f);color:light-dark(#1f5a37,#a7dcb7)}
+.warn ul{margin:4px 0 0;padding-left:18px}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kpi div{background:var(--card);border-radius:12px;padding:10px;border:1.5px solid var(--line)}
+.kpi b{display:block;font-size:26px;line-height:1.1}.kpi span{font-size:13px;color:var(--mute)}
+.day{margin:16px 0 6px;font-weight:800;font-size:15px}
+.item{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.item .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.item b{font-size:15px}
+.item small{display:block;color:var(--mute);font-size:13px}
+.item .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.item .acts button{flex:1;min-height:40px;border-radius:9px;border:1.5px solid var(--line);background:none;color:var(--ink);font:600 14px Archivo,sans-serif;padding:0 8px}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.tag.s0{background:var(--line)}.tag.s1{background:#f6d26b;color:#1d1b16}.tag.s2{background:var(--ok);color:#fff}
+.tip{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:10px;border:1.5px solid var(--line)}
+.tip b{display:block;margin-bottom:2px}
+.tip p{margin:0;font-size:15px}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Generator ogłoszeń</h1>
+<p>Twoje używane rzeczy, opisane po ludzku i wystawiane po kilka dziennie.</p>
+<svg viewBox="0 0 120 96" aria-hidden="true"><path d="M14 40h86v54H14z" fill="#8a6334"/><path d="M14 40h86l-10-16H24z" fill="#e0b67a"/><path d="M57 24h6v16h-6z" fill="#f4efe6" opacity=".55"/><path d="M28 34c4-14 14-24 22-26 4 8 2 18-4 26z" fill="#e2462b"/><path d="M60 34c2-12 10-22 20-24 3 10-1 18-8 24z" fill="#1d1b16"/><path d="M40 58h34v10H40z" fill="#f4efe6" opacity=".7"/></svg>
+</header>
+
+<main>
+<section class="view on" id="v-new">
+<div class="seg" role="tablist">
+<button id="m-item" class="on" type="button">Moja rzecz</button>
+<button id="m-lot" type="button">Paczka resztek</button>
+</div>
+
+<div id="f-item">
+<label for="i-co">Co to jest</label>
+<input id="i-co" placeholder="np. bluza z kapturem">
+<div class="row">
+<div><label for="i-marka">Marka</label><input id="i-marka" placeholder="np. Nike"></div>
+<div><label for="i-rozm">Rozmiar</label><input id="i-rozm" placeholder="np. L, 43"></div>
+</div>
+<label for="i-stan">Stan</label>
+<select id="i-stan">
+<option value="bdb">Bardzo dobry</option>
+<option value="db" selected>Dobry</option>
+<option value="zad">Zadowalający</option>
+<option value="nbm">Nowy bez metki (nie nosiłem)</option>
+<option value="nzm">Nowy z metką</option>
+</select>
+<div class="row">
+<div><label for="i-ile">Jak długo używane</label>
+<select id="i-ile"><option value="">Nie podawaj</option><option>kilka razy</option><option>jeden sezon</option><option>około roku</option><option>dwa, trzy lata</option><option>dłużej</option></select></div>
+<div><label for="i-czemu">Dlaczego sprzedajesz</label>
+<select id="i-czemu"><option value="maly">Za mały</option><option value="duzy">Za duży</option><option value="szafa" selected>Porządki w szafie</option><option value="nie">Już nie noszę / nie używam</option><option value="styl">Zmiana stylu</option><option value="prezent">Nietrafiony prezent</option><option value="dom">Przeprowadzka / porządki</option></select></div>
+</div>
+<label for="i-wady">Wady (napisz szczerze)</label>
+<input id="i-wady" placeholder="np. lekko sprany nadruk, mały mechacz na rękawie">
+<label for="i-wym">Wymiary (opcjonalnie)</label>
+<input id="i-wym" placeholder="np. szer. pod pachami 58 cm, dł. 70 cm">
+<div class="row">
+<div><label for="i-cena">Cena kupna, zł</label><input id="i-cena" type="number" inputmode="numeric" placeholder="np. 250"></div>
+<div><label for="i-ton">Styl opisu</label>
+<select id="i-ton"><option value="luz">Na luzie</option><option value="rzecz">Rzeczowo</option><option value="krotko">Krótko</option></select></div>
+</div>
+</div>
+
+<div id="f-lot" hidden>
+<label for="l-co">Co sprzedajesz</label>
+<input id="l-co" placeholder="np. koperty bąbelkowe / foliopaki">
+<div class="row">
+<div><label for="l-ile">Ile sztuk mniej więcej</label><input id="l-ile" placeholder="np. około 200"></div>
+<div><label for="l-rozm">Rozmiary / rodzaje</label><input id="l-rozm" placeholder="np. A4 i A5, mieszane"></div>
+</div>
+<label for="l-skad">Skąd się wzięło (prawda)</label>
+<select id="l-skad"><option value="remont">Kupiłem do remontu, zostało za dużo</option><option value="przepr">Zostało po przeprowadzce</option><option value="zapas">Kupiłem za dużo na własny użytek</option><option value="garaz">Leży w garażu / piwnicy od lat</option></select>
+<label for="l-stan">Stan</label>
+<select id="l-stan"><option value="nowe">Nieużywane, mogą być zakurzone</option><option value="mix">Część napoczęta, część nowa</option><option value="uzyw">Używane</option></select>
+<label for="l-koszt">Ile za to zapłaciłeś, zł (żeby wyjść na zero)</label>
+<input id="l-koszt" type="number" inputmode="numeric" placeholder="np. 150">
+<label for="l-uwagi">Uwagi (opcjonalnie)</label>
+<input id="l-uwagi" placeholder="np. kilka sztuk ma pogięte rogi">
+<p class="hint">Każdy rodzaj rzeczy (foliopaki, szczoteczki, skarpety) to osobna paczka. Dodaj je wszystkie do planu, a aplikacja ustawi je w kolejce: wystawiasz jedną, a następną dopiero, gdy poprzednia się sprzeda. Szczoteczki wystawiaj tylko nowe, w zamkniętych opakowaniach.</p>
+</div>
+
+<button class="btn" id="gen" type="button">Napisz ogłoszenie</button>
+
+<div id="res" hidden>
+<div class="out">
+<h3>Tytuł</h3><p class="t" id="o-t"></p>
+<h3>Opis</h3><p class="d" id="o-d"></p>
+<p class="price" id="o-p"></p>
+</div>
+<div id="o-w"></div>
+<div class="btns">
+<button class="btn alt" id="cp-t" type="button">Kopiuj tytuł</button>
+<button class="btn alt" id="cp-d" type="button">Kopiuj opis</button>
+<button class="btn alt" id="again" type="button">Inna wersja</button>
+<button class="btn alt" id="save" type="button">Dodaj do planu</button>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-plan">
+<div class="kpi">
+<div><b id="k-todo">0</b><span>do wystawienia</span></div>
+<div><b id="k-on">0</b><span>wystawione</span></div>
+<div><b id="k-sold">0</b><span>sprzedane</span></div>
+</div>
+<label for="p-dzien">Ile rzeczy wystawiać dziennie</label>
+<select id="p-dzien"><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+<p class="hint" id="p-info"></p>
+<div id="mix"></div>
+<div class="out" id="year"></div>
+<div id="plan"></div>
+</section>
+
+<section class="view" id="v-tips">
+<h2>Za co Vinted uznaje konto za sklep</h2>
+<div id="tips1"></div>
+<h2>Co robić, żeby wyglądać na tego, kim jesteś</h2>
+<div id="tips2"></div>
+<h2>Gdy mimo to dostaniesz blokadę</h2>
+<div class="tip"><p>Napisz odwołanie przez Pomoc w aplikacji. Krótko, spokojnie, prawdą, jedno zgłoszenie. Odczekaj 5–7 dni roboczych, zanim napiszesz ponownie. Wzór poniżej, uzupełnij swoje dane.</p></div>
+<div class="out" style="margin-top:0"><p class="d" id="appeal">Dzień dobry,
+moje konto zostało zablokowane z powodu podejrzenia działalności komercyjnej. Jestem osobą prywatną i nie prowadzę firmy. Sprzedaję własne, używane rzeczy (głównie ubrania), których już nie potrzebuję, po porządkach w domu. Mogę przesłać dodatkowe zdjęcia rzeczy lub odpowiedzieć na pytania. Proszę o ponowne sprawdzenie konta.
+Pozdrawiam
+Imię i nazwisko
+Nazwa użytkownika</p></div>
+<button class="btn alt" id="cp-a" type="button">Kopiuj odwołanie</button>
+<div class="tip" style="margin-top:10px"><b>Gdy Vinted nie odpowiada</b><p>Możesz poprosić o pomoc miejskiego lub powiatowego rzecznika konsumentów albo zgłosić sprawę do UOKiK. To bezpłatne.</p></div>
+<h2>Raport do skarbówki (DAC7)</h2>
+<div class="tip"><p>Jeśli w roku sprzedasz 30 rzeczy albo za około 2000 € lub więcej, Vinted przekaże dane konta do skarbówki. To obowiązek prawny, nie kara. Sprzedaż własnych rzeczy używanych, które masz dłużej niż pół roku, co do zasady nie jest opodatkowana. Gdy Vinted poprosi o dane, podaj je, bo inaczej wstrzyma wypłaty.</p></div>
+</section>
+</main>
+
+<nav>
+<button class="on" data-v="v-new" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Nowe</button>
+<button data-v="v-plan" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Plan</button>
+<button data-v="v-tips" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Porady</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const KEY='vg-items',KD='vg-perday';
+let items=[];try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}};
+let mode='item',cur=null;
+
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1600)};
+const copy=async s=>{try{await navigator.clipboard.writeText(s);toast('Skopiowane')}catch(e){toast('Nie udało się skopiować, zaznacz tekst ręcznie')}};
+
+/* nawigacja */
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===b.dataset.v));
+if(b.dataset.v==='v-plan')renderPlan();document.querySelector('main').scrollTop=0}));
+
+const setMode=m=>{mode=m;$('m-item').classList.toggle('on',m==='item');$('m-lot').classList.toggle('on',m==='lot');$('f-item').hidden=m!=='item';$('f-lot').hidden=m!=='lot';$('res').hidden=true};
+$('m-item').onclick=()=>setMode('item');$('m-lot').onclick=()=>setMode('lot');
+
+/* teksty */
+const STAN={
+bdb:['w bardzo dobrym stanie','zadbane, wygląda prawie jak nowe','w bardzo dobrym stanie, bez widocznych śladów noszenia'],
+db:['w dobrym stanie','w dobrym stanie, widać, że było noszone, ale nic złego się nie dzieje','noszone, ale zadbane'],
+zad:['w stanie zadowalającym, widać używanie','mocniej noszone, ale dalej spełnia swoją rolę','do noszenia na co dzień, ma swoje lata'],
+nbm:['nie było noszone, metki już nie ma','nowe, tylko przymierzone w domu','leżało w szafie, nie nosiłem'],
+nzm:['nowe, z metką, nie nosiłem','z metką, nie było okazji założyć']};
+const STAN_T={bdb:'bardzo dobry stan',db:'dobry stan',zad:'stan zadowalający',nbm:'nienoszone',nzm:'z metką'};
+const CZEMU={
+maly:['Zrobił się na mnie za mały.','Niestety już na mnie nie pasuje, za ciasne.','Wyrosłem z tego rozmiaru.'],
+duzy:['Jest dla mnie za duże.','Za duży rozmiar, wisi na mnie.','Kupiłem za duży rozmiar i tak zostało.'],
+szafa:['Robię porządki w szafie i się wyprzedaję.','Sprzątam szafę, bo nie mam już miejsca.','Porządki, za dużo ciuchów się nazbierało.'],
+nie:['Po prostu już tego nie noszę.','Leży nieużywane, szkoda żeby się marnowało.','Przestałem używać, niech komuś posłuży.'],
+styl:['Zmieniłem styl i już do mnie nie pasuje.','Już nie w moim stylu.','Teraz noszę coś innego.'],
+prezent:['Dostałem w prezencie, ale to nie mój gust.','Nietrafiony prezent.','Prezent, który nie trafił w mój gust.'],
+dom:['Pozbywam się rzeczy przy przeprowadzce.','Robię porządki w domu.','Przeprowadzka, nie chcę tego wozić.']};
+const ILE={'kilka razy':['Założone dosłownie kilka razy.','Używałem kilka razy.'],'jeden sezon':['Nosiłem jeden sezon.','Chodziłem w tym przez jeden sezon.'],'około roku':['Używane mniej więcej rok.','Nosiłem około roku.'],'dwa, trzy lata':['Mam to od dwóch, trzech lat.','Chodziłem w tym parę lat.'],'dłużej':['Mam to już dłuższy czas.','Służyło mi kilka lat.']};
+const START={luz:['Sprzedaję {x}.','Mam do sprzedania {x}.','Do oddania za grosze: {x}.','Pozbywam się: {x}.'],rzecz:['Na sprzedaż {x}.','Sprzedam {x}.','Wystawiam {x}.'],krotko:['{X}.']};
+const END={luz:['Jak coś, pytaj śmiało, dorzucę więcej zdjęć.','Chętnie odpowiem na pytania.','Pisz, jeśli chcesz dodatkowe zdjęcie albo wymiar.','Jak masz pytania, to pisz.'],rzecz:['W razie pytań proszę o wiadomość.','Mogę wysłać dodatkowe zdjęcia.','Odpowiem na pytania.'],krotko:['Pytaj, jeśli coś.','']};
+const WADA0=['Nie widzę żadnych wad, ale to rzecz używana, więc proszę oglądać zdjęcia.','Wad nie zauważyłem, szczegóły na zdjęciach.','Bez dziur i plam, ślady noszenia normalne jak na używaną rzecz.'];
+
+const genItem=()=>{
+const co=$('i-co').value.trim()||'rzecz',marka=$('i-marka').value.trim(),rozm=$('i-rozm').value.trim(),stan=$('i-stan').value,ile=$('i-ile').value,czemu=$('i-czemu').value,wady=$('i-wady').value.trim(),wym=$('i-wym').value.trim(),ton=$('i-ton').value;
+const nazwa=co+(marka?' '+marka:'');
+const t=cap([co,marka,rozm&&('rozm. '+rozm)].filter(Boolean).join(' '))+(Math.random()<.5?', '+STAN_T[stan]:'');
+const L=[];
+L.push(pick(START[ton]).replace('{x}',nazwa+(rozm?', rozmiar '+rozm:'')).replace('{X}',cap(nazwa)+(rozm?', rozm. '+rozm:'')));
+if(ton!=='krotko'||Math.random()<.5)L.push(cap(pick(STAN[stan]))+'.');
+if(ile&&ILE[ile]&&ton!=='krotko')L.push(pick(ILE[ile]));
+L.push(pick(CZEMU[czemu]));
+if(stan!=='nzm'&&stan!=='nbm')L.push(wady?pick(['Z wad: ','Uczciwie mówię o wadach: ','Minus: '])+wady.replace(/\.$/,'')+'.':pick(WADA0));
+else if(wady)L.push('Uwaga: '+wady.replace(/\.$/,'')+'.');
+if(wym)L.push(pick(['Wymiary: ','Mierzone na płasko: '])+wym.replace(/\.$/,'')+'.');
+let d=ton==='luz'&&Math.random()<.5?L.join(' '):L.join('\n');
+const e=pick(END[ton]);if(e)d+='\n\n'+e;
+const cena=parseFloat($('i-cena').value);
+const f={nzm:[.45,.6],nbm:[.4,.5],bdb:[.3,.4],db:[.2,.3],zad:[.1,.15]}[stan];
+const p=cena>0?`Cena orientacyjna: ${Math.max(5,Math.round(cena*f[0]/5)*5)}–${Math.max(5,Math.round(cena*f[1]/5)*5)} zł. Sprawdź, za ile schodzą podobne rzeczy, i ustaw cenę sam.`:'';
+return{t,d,p,kind:'item',stan,cat:co,marka:marka.toLowerCase()};
+};
+
+const SKAD={remont:['kupiłem to do remontu i zostało za dużo','zostało mi po remoncie, kupiłem więcej niż trzeba'],przepr:['zostały mi po przeprowadzce','zostało po przeprowadzce'],zapas:['kupiłem kiedyś za dużo na własne potrzeby','zostało mi z zapasu, który kupiłem dla siebie'],garaz:['leżą u mnie w garażu od dłuższego czasu','od lat zajmują mi miejsce w piwnicy']};
+const LSTAN={nowe:'Nieużywane, ale leżały długo, więc mogą być zakurzone.',mix:'Część napoczęta, część nowa.',uzyw:'Używane.'};
+const genLot=()=>{
+const co=$('l-co').value.trim()||'rzeczy',ile=$('l-ile').value.trim(),rozm=$('l-rozm').value.trim(),skad=$('l-skad').value,stan=$('l-stan').value,uw=$('l-uwagi').value.trim();
+const t=cap(co)+(ile?', '+ile+' szt.':'')+', całość';
+const L=[];
+L.push(pick(['Sprzedam w całości ','Oddam za niewielkie pieniądze całość: ','Do sprzedania jedną paczką: '])+co+(ile?' ('+ile+' szt.)':'')+'.');
+L.push(cap(pick(SKAD[skad]))+' i nie mam już z tym co robić.');
+if(rozm)L.push('Rozmiary / rodzaje: '+rozm+'.');
+L.push(LSTAN[stan]);
+if(uw)L.push(uw.replace(/\.$/,'')+'.');
+L.push(pick(['Sprzedaję tylko całość, nie rozdzielam.','Tylko w całości, nie dzielę na mniejsze.']));
+L.push(pick(['To jednorazowe porządki, nie mam tego więcej.','Chcę po prostu zrobić miejsce.']));
+const k=parseFloat($('l-koszt').value);
+const p=k>0?`Na zero wychodzisz przy ${Math.round(k)} zł (bez wysyłki). Resztki rzadko schodzą za pełną cenę: realnie ${Math.round(k*.5/5)*5}–${Math.round(k*.7/5)*5} zł zejdzie szybciej.`:'Ustal jedną cenę za całość. Lepiej taniej i szybko niż drogo i miesiącami.';
+return{t,d:L.join('\n'),p,kind:'lot',cat:co};
+};
+
+/* sprawdzarka */
+const FLAGS=[
+[/hurt|hurtow/i,'„hurt” brzmi jak sklep'],
+[/dostępn\w* rozmiar|wszystkie rozmiary|różne rozmiary/i,'„dostępne rozmiary” sugeruje, że masz towar'],
+[/wysyłka\s*(w\s*)?24|wysyłam codziennie|szybka wysyłka/i,'obietnica szybkiej wysyłki brzmi jak sklep'],
+[/faktur|paragon dla firm|vat/i,'faktura / VAT to język firmy'],
+[/sklep|outlet|kolekcj|asortyment|stan magazyn|na stanie/i,'słowa typu sklep, outlet, asortyment, na stanie'],
+[/zapraszam na (inne|pozostałe) (aukcje|ogłoszenia)|więcej w profilu/i,'zapraszanie na inne ogłoszenia wygląda jak reklama'],
+[/oryginał 100|100% oryginał|gwarancja/i,'„gwarancja”, „100% oryginał” brzmią handlowo; lepiej pokaż zdjęcie metki'],
+[/promocj|rabat|kod|okazja!!/i,'promocje i rabaty to język sklepu'],
+[/\b\d{2,}\s*(szt|sztuk)\b/i,'dużo sztuk w pojedynczym ogłoszeniu wygląda jak towar']];
+const words=s=>s.toLowerCase().replace(/[^a-ząćęłńóśźż0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>3);
+const sim=(a,b)=>{const A=new Set(words(a)),B=new Set(words(b));if(!A.size||!B.size)return 0;let n=0;A.forEach(w=>B.has(w)&&n++);return n/Math.min(A.size,B.size)};
+const check=r=>{
+const txt=r.t+' '+r.d,out=[];
+FLAGS.forEach(([re,m])=>{if(r.kind==='lot'&&/szt/.test(re.source))return;if(re.test(txt))out.push(m)});
+const dup=items.find(i=>sim(i.d,r.d)>.75);if(dup)out.push('opis jest bardzo podobny do „'+dup.t+'” z twojego planu; zmień kilka zdań');
+if(r.kind==='item'&&r.stan==='nzm'&&items.filter(i=>i.stan==='nzm').length>=3)out.push('masz już kilka rzeczy z metką; dużo nowych rzeczy z metką to częsty powód blokady');
+if(r.kind==='item'&&r.marka&&items.filter(i=>i.s<2&&i.marka===r.marka).length>=4)out.push('masz już sporo rzeczy tej marki w planie; wystawiaj je na przemian z innymi');
+if(r.kind==='lot'&&items.some(i=>i.kind==='lot'&&i.s<2&&sim(i.t,r.t)>.6))out.push('taka paczka już czeka w planie; nie dubluj tej samej rzeczy');
+const w=$('o-w');
+w.innerHTML=out.length?'<div class="warn bad"><b>Popraw przed wystawieniem:</b><ul>'+out.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul></div>':'<div class="warn good">Brzmi jak zwykła osoba, która sprzedaje swoje rzeczy. Zrób własne zdjęcia, z metką i wadami z bliska.</div>';
+};
+
+const show=()=>{cur=mode==='item'?genItem():genLot();$('o-t').textContent=cur.t;$('o-d').textContent=cur.d;$('o-p').textContent=cur.p;check(cur);$('res').hidden=false;$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
+$('gen').onclick=show;$('again').onclick=show;
+$('cp-t').onclick=()=>cur&&copy(cur.t);$('cp-d').onclick=()=>cur&&copy(cur.d);
+$('cp-a').onclick=()=>copy($('appeal').textContent);
+$('save').onclick=()=>{if(!cur)return;items.push({id:Date.now(),t:cur.t,d:cur.d,kind:cur.kind,stan:cur.stan||'',marka:cur.marka||'',s:0,on:''});store();toast('Dodane do planu');
+['i-co','i-marka','i-rozm','i-wady','i-wym','i-cena','l-co','l-ile','l-rozm','l-uwagi','l-koszt'].forEach(i=>$(i).value='');$('res').hidden=true;cur=null;document.querySelector('main').scrollTop=0};
+
+/* plan */
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayName=n=>{if(n===0)return'Dziś';if(n===1)return'Jutro';const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'})};
+try{const v=localStorage.getItem(KD);if(v)$('p-dzien').value=v}catch(e){}
+$('p-dzien').onchange=()=>{try{localStorage.setItem(KD,$('p-dzien').value)}catch(e){}renderPlan()};
+const ST=['do wystawienia','wystawione','sprzedane'];
+const card=i=>`<div class="item"><div class="top"><div><b>${esc(i.t)}</b>${i.kind==='lot'?'<small>paczka resztek</small>':''}</div><span class="tag s${i.s}">${ST[i.s]}</span></div><div class="acts">
+<button data-a="cp" data-id="${i.id}" type="button">Kopiuj opis</button>
+${i.s===0?`<button data-a="next" data-id="${i.id}" type="button">Wystawiłem</button>`:''}
+${i.s===1&&!i.ask?`<button data-a="ask" data-id="${i.id}" type="button">Sprzedane</button>`:''}
+${i.s===2?`<small>${i.zl?esc(i.zl)+' zł, ':''}${esc(i.sd||'')}</small>`:''}
+${i.ask?`<input id="zl-${i.id}" type="number" inputmode="numeric" placeholder="Za ile, zł" aria-label="Za ile sprzedane, zł"><button data-a="sold" data-id="${i.id}" type="button">Zapisz</button>`:''}
+<button data-a="del" data-id="${i.id}" type="button">Usuń</button></div></div>`;
+const renderPlan=()=>{
+renderStats();
+const per=+$('p-dzien').value,t=today();
+const todo=items.filter(i=>i.s===0&&i.kind!=='lot'),lots=items.filter(i=>i.s===0&&i.kind==='lot'),lotOn=items.some(i=>i.kind==='lot'&&i.s===1),on=items.filter(i=>i.s===1),sold=items.filter(i=>i.s===2);
+$('k-todo').textContent=todo.length+lots.length;$('k-on').textContent=on.length;$('k-sold').textContent=sold.length;
+const doneToday=items.filter(i=>i.on===t).length;
+const left=Math.max(0,per-doneToday);
+$('p-info').textContent=doneToday>=per?`Dziś wystawiłeś już ${doneToday}. Na dziś wystarczy, reszta jutro.`:`Dziś możesz wystawić jeszcze ${left}. ${todo.length?(n=>n<=1?'Wszystko z listy wystawisz dziś.':'Wszystko z listy wystawisz w '+n+' dni.')(Math.ceil(Math.max(0,todo.length-left)/per)+(left?1:0)):''}`;
+if(!items.length){$('plan').innerHTML='<div class="empty">Plan jest pusty. Napisz ogłoszenie w zakładce Nowe i kliknij „Dodaj do planu”.</div>';return}
+let h='',k=0,day=0,cap0=left;
+while(k<todo.length){const n=day===0?cap0:per;if(n>0){h+=`<div class="day">${dayName(day)}</div>`+todo.slice(k,k+n).map(card).join('');k+=n}day++}
+if(lots.length)h+='<div class="day">Paczki resztek, jedna naraz</div>'+(lotOn?'<p class="hint">Jedna paczka jest już wystawiona. Następną wystaw, gdy tamta się sprzeda.</p>':'<p class="hint">Teraz wystaw tylko pierwszą. Kolejną po jej sprzedaży.</p>')+lots.map((l,j)=>card(l).replace('<b>',`<b>${lotOn||j?'Później: ':'Teraz: '}`)).join('');
+if(on.length)h+='<div class="day">Wystawione</div>'+on.map(card).join('');
+if(sold.length)h+='<div class="day">Sprzedane</div>'+sold.map(card).join('');
+$('plan').innerHTML=h;
+};
+const renderStats=()=>{
+const y=String(new Date().getFullYear()),ys=items.filter(i=>i.s===2&&(i.sd||'').startsWith(y));
+const n=ys.length,zl=ys.reduce((a,i)=>a+(i.zl||0),0);
+const bar=(v,max,lab,txt)=>`<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${lab}</span><b>${txt}</b></div><div style="height:10px;background:var(--line);border-radius:99px;margin-top:4px"><div style="height:100%;width:${Math.min(100,v/max*100)}%;background:${v>=max?'var(--acc)':'var(--ok)'};border-radius:99px"></div></div></div>`;
+$('year').innerHTML=`<h3>Sprzedaż w ${y} roku</h3>`+bar(n,30,'Sprzedane rzeczy',n+' z 30')+bar(zl,8600,'Przychód',zl+' z ok. 8600 zł (2000 €)')+
+`<p class="hint">Vinted ocenia, czy ktoś handluje, po liczbie zamówień i przychodzie. Próg 30 sprzedaży lub 2000 € to raport do skarbówki (DAC7), a nie automatyczny ban. Im bliżej progu, tym ważniej, żeby wszystko było prawdziwe i rozłożone w czasie.</p>`;
+const act=items.filter(i=>i.s<2&&i.kind==='item'),w=[];
+if(act.length>=4){const nz=act.filter(i=>i.stan==='nzm'||i.stan==='nbm').length;if(nz/act.length>.3)w.push(`Nowe rzeczy to ${Math.round(nz/act.length*100)}% twoich ogłoszeń. Duży odsetek nowych rzeczy to częsty sygnał „towaru”. Przeplataj je z noszonymi.`)}
+if(act.length>=6){const c={};act.forEach(i=>i.marka&&(c[i.marka]=(c[i.marka]||0)+1));const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(top&&top[1]/act.length>.5)w.push(`Ponad połowa ogłoszeń to ${cap(top[0])}. Dużo jednej marki naraz wygląda jak odsprzedaż. Wystawiaj ją na przemian z innymi rzeczami.`)}
+$('mix').innerHTML=w.length?'<div class="warn bad"><ul>'+w.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'';
+};
+$('plan').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=items.find(x=>x.id==b.dataset.id);if(!i)return;
+if(b.dataset.a==='cp')copy(i.d);
+if(b.dataset.a==='ask'){i.ask=1;renderPlan();const f=$('zl-'+i.id);f&&f.focus()}
+if(b.dataset.a==='sold'){const v=parseFloat($('zl-'+i.id).value);i.zl=v>0?Math.round(v):0;i.s=2;i.sd=today();delete i.ask;store();renderPlan()}
+if(b.dataset.a==='next'){if(i.s===0&&i.kind==='lot'&&items.some(x=>x.kind==='lot'&&x.s===1)){toast('Najpierw sprzedaj wystawioną paczkę');return}if(i.s===0){i.on=today();if(items.filter(x=>x.on===today()).length>+$('p-dzien').value)toast('Uwaga: dziś już ponad limit')}i.s++;store();renderPlan()}
+if(b.dataset.a==='del'){if(b.dataset.c){items=items.filter(x=>x!==i);store();renderPlan()}else{b.dataset.c=1;b.textContent='Na pewno?'}}});
+
+addEventListener('claude:export',e=>e.detail.setRows('#plan',items.map(i=>({'Tytuł':i.t,'Opis':i.d,'Status':ST[i.s]}))));
+
+/* porady */
+const T1=[['Oficjalnie: regularny dochód','Według regulaminu sprzedawca komercyjny to ktoś, kto sprzedaje, żeby mieć regularny dochód. Vinted patrzy na liczbę zrealizowanych zamówień i łączny przychód.'],['Dużo jednej marki i rzeczy z metką','Sprzedający piszą, że oznaczane są konta z dużym odsetkiem rzeczy nowych i wieloma rzeczami jednej marki. Vinted tego oficjalnie nie potwierdza.'],['Dużo ogłoszeń jednego dnia','15–20 rzeczy naraz to najczęstszy powód blokady. Lepiej 3–5 dziennie.'],['Opisy z jednego szablonu','Ten sam tekst w każdym ogłoszeniu wygląda jak sklep. Generator za każdym razem pisze inaczej.'],['Nowe rzeczy z metką','Kilka sztuk tego samego albo różne rozmiary jednego modelu to sygnał, że masz towar.'],['Język sklepu','Hurt, dostępne rozmiary, wysyłka 24h, faktura, outlet, zapraszam na inne aukcje.'],['Zdjęcia jak ze sklepu','Zdjęcia katalogowe albo studyjne na białym tle zamiast zwykłych, domowych.'],['Dziesiątki takich samych rzeczy','Np. foliopaki czy szczoteczki w wielu ogłoszeniach. Resztki wystaw raz, jako jedną paczkę.']];
+const T2=[['Wystawiaj partiami','Planer rozkłada rzeczy na dni. Trzymaj się limitu.'],['Własne zdjęcia','Na wieszaku albo na płasko, w domu. Zrób zdjęcie metki z rozmiarem i wad z bliska.'],['Markowe rzeczy','Przy Nike czy Hugo Boss dodaj zdjęcie wszywki i metki. Uczciwy opis stanu buduje zaufanie.'],['Pisz o sobie','Ile nosiłeś, dlaczego sprzedajesz. Tak pisze osoba prywatna.'],['Rzeczy robione ręcznie','Sprzedaż własnoręcznie robionych rzeczy też łamie regulamin zwykłego konta.'],['Jedno konto','Nie zakładaj drugiego konta po blokadzie. Vinted łączy konta po urządzeniu i płatnościach i blokuje wszystkie.'],['Odpowiadaj na wiadomości','Normalnie, po ludzku. Szybkie, zwyczajne odpowiedzi też pomagają.']];
+const tip=([b,p])=>`<div class="tip"><b>${b}</b><p>${p}</p></div>`;
+$('tips1').innerHTML=T1.map(tip).join('');$('tips2').innerHTML=T2.map(tip).join('');
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>

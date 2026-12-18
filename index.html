@@ -70,6 +70,7 @@ textarea{min-height:80px;resize:vertical}
 .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .acts button{flex:1;min-height:42px;border-radius:9px;border:1.5px solid var(--line);background:none;color:var(--ink);font:600 14px Archivo,sans-serif;padding:0 8px}
 .acts input{flex:1;min-height:42px}
+.acts button{flex:1 1 140px;white-space:normal;line-height:1.25;padding:8px 10px;word-break:normal;overflow-wrap:normal;hyphens:none}.acts input{flex:1 1 140px}
 .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
 .tag.s0{background:var(--line)}.tag.s1{background:#f6d26b;color:#1d1b16}.tag.s2{background:var(--ok);color:#fff}
 .tip{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:10px;border:1.5px solid var(--line)}
@@ -1246,7 +1247,7 @@ const tut=()=>{let k=0;const o=document.createElement('div');o.style.cssText='po
 $('tut-b').onclick=tut;
 $('tips1').innerHTML=T1.map(tip).join('');$('tips3').innerHTML=T3.map(tip).join('');$('tips2').innerHTML=T2.map(tip).join('');
 /* ===== ekran startowy, menu i aktualizacje ===== */
-const APP_VERSION='4.8';
+const APP_VERSION='4.9';
 const PWA=(location.protocol==='https:'&&location.hostname.endsWith('github.io'))||location.hostname==='localhost';
 $('ver').textContent='Wersja '+APP_VERSION;$('kal').innerHTML='<p>'+esc(KAL[new Date().getMonth()])+' Rzeczy poza sezonem odłóż: wystawione nie w porę wiszą i trzeba je obniżać.</p>';
 $('ver2').textContent='Wersja aplikacji: '+APP_VERSION+'. Aktualizacje pobierają się same przy uruchomieniu.';

@@ -1,5 +1,5 @@
 {
- "version": "4.8",
+ "version": "4.9",
  "files": [
   "./",
   "index.html",
@@ -9,11 +9,6 @@
   "icons/icon-180.png"
  ],
  "notes": [
-  "Etap konta zmienia się sam po wpisaniu „Blokada konta” w dzienniku (7 dni, potem 30 dni). Po pół roku spokoju możesz wrócić na łagodniejszy etap.",
-  "Etap 0 ma plan zapobiegawczy, etap 2 sprawdza gotowość teczki do jedynego odwołania.",
-  "Po blokadzie Wystawiam dziś daje najpierw najbezpieczniejsze rzeczy, a ocena wymaga twojego zdania i czasu używania.",
-  "Plan: rezerwacje na 2 dni, kopiowanie wymiarów, zmiana zdjęcia po miesiącu, lista „Do oddania”.",
-  "Negocjuj: notatki z rozmów. Wystawiam dziś: rozmiar paczki.",
-  "Statystyki: wykres 6 miesięcy, co schodzi najszybciej, co wisi najdłużej, zarobek na godzinę. Opisy do pliku TXT."
+  "Przyciski już się nie ściskają: najwyżej dwa w rzędzie, pełne napisy (dziennik sygnałów, Plan i inne)."
  ]
 }

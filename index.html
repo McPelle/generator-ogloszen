@@ -79,12 +79,19 @@ textarea{min-height:80px;resize:vertical}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:600;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.upd{position:fixed;inset:0;z-index:20;background:var(--box);color:#1d1b16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.upd[hidden]{display:none}.upd h2{margin:0;font-size:24px}.upd p{margin:0;font-size:15px;max-width:30ch}
+.upd .pb{width:min(320px,80vw);height:12px;background:#ffffff66;border-radius:99px;overflow:hidden}.upd .pb i{display:block;height:100%;width:0;background:#1d1b16;transition:width .15s}
+.upd ul{text-align:left;margin:0;padding-left:20px;font-size:15px;max-width:34ch}.upd button{border:0;border-radius:12px;min-height:50px;padding:0 28px;font:800 17px Archivo,sans-serif;background:#1d1b16;color:#fff}
+@media(prefers-reduced-motion:reduce){.upd .pb i{transition:none}}
 </style>
 </head>
 <body>
+<div class="upd" id="upd" hidden><svg viewBox="0 0 120 96" width="120" height="96" aria-hidden="true"><path d="M14 40h86v54H14z" fill="#8a6334"/><path d="M14 40h86l-10-16H24z" fill="#e0b67a"/><path d="M28 34c4-14 14-24 22-26 4 8 2 18-4 26z" fill="#e2462b"/><path d="M60 34c2-12 10-22 20-24 3 10-1 18-8 24z" fill="#1d1b16"/></svg><h2 id="upd-h">Sprawdzam aktualizacje</h2><p id="upd-p"></p><div class="pb"><i id="upd-b"></i></div><ul id="upd-n" hidden></ul><button id="upd-ok" type="button" hidden>Uruchom</button></div>
 <header>
 <h1>Generator ogłoszeń</h1>
 <p>Twoje rzeczy, opisane twoim stylem i wystawiane po kilka dziennie.</p>
+<p id="ver" style="font-size:13px;font-weight:700;margin-top:6px"></p>
 <svg viewBox="0 0 120 96" aria-hidden="true"><path d="M14 40h86v54H14z" fill="#8a6334"/><path d="M14 40h86l-10-16H24z" fill="#e0b67a"/><path d="M57 24h6v16h-6z" fill="#f4efe6" opacity=".55"/><path d="M28 34c4-14 14-24 22-26 4 8 2 18-4 26z" fill="#e2462b"/><path d="M60 34c2-12 10-22 20-24 3 10-1 18-8 24z" fill="#1d1b16"/><path d="M40 58h34v10H40z" fill="#f4efe6" opacity=".7"/></svg>
 </header>
 
@@ -229,6 +236,7 @@ textarea{min-height:80px;resize:vertical}
 
 <!-- PORADY -->
 <section class="view" id="v-tips">
+<p class="hint" id="ver2" style="margin:0 0 10px"></p>
 <div class="tip" style="border-color:var(--acc)"><b>Cel tej aplikacji</b><p>Sprzedajesz swoje rzeczy zgodnie z regulaminem Vinted i nie dostajesz bana. Wszystko tutaj jest temu podporządkowane.</p></div>
 <h2>Za co Vinted uznaje konto za sklep</h2>
 <div id="tips1"></div>
@@ -530,7 +538,7 @@ const genNicks=()=>{const own=val('n-imie'),typ=$('n-typ').value,set=new Set();l
 $('n-list').innerHTML=[...set].map(n=>`<div class="nick"><span>${esc(n)}</span><button type="button" data-n="${esc(n)}">Kopiuj</button></div>`).join('')};
 $('n-gen').onclick=genNicks;
 $('n-list').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(b)copy(b.dataset.n)});
-$('n-moj').addEventListener('input',()=>{const raw=$('n-moj').value,n=raw.trim(),w=nickCheck(n);$('n-ocena').innerHTML=!n?'':w.length?'<div class="warn '+(w.some(x=>x[0]==='bad')?'bad':'mid')+'"><ul>'+w.map(x=>'<li>'+esc(x[1])+'</li>').join('')+'</ul>'+(norm(n)!==n&&norm(n)?'<p style="margin:6px 0 0">Poprawiony: <b>'+esc(norm(n))+'</b></p>':'')+'</div>':'<div class="warn good">Spoko nick, brzmi jak zwykła osoba.</div>'});
+$('n-moj').addEventListener('input',()=>{const raw=$('n-moj').value,n=raw.trim(),w=nickCheck(n);$('n-ocena').innerHTML=!n?'':w.length?'<div class="warn '+(w.some(x=>x[0]==='bad')?'bad':'mid')+'"><ul>'+w.map(x=>'<li>'+esc(x[1])+'</li>').join('')+'</ul>'+(norm(n)!==n&&norm(n)&&!nickCheck(norm(n)).some(x=>x[0]==='bad')?'<p style="margin:6px 0 0">Poprawiony: <b>'+esc(norm(n))+'</b></p>':'')+'</div>':'<div class="warn good">Spoko nick, brzmi jak zwykła osoba.</div>'});
 
 /* ===== odpowiedzi ===== */
 const ODP=[
@@ -553,7 +561,31 @@ const T1=[['Oficjalnie: regularny dochód','Regulamin: sprzedawca komercyjny to 
 const T2=[['Wystawiaj według planu','Kilka dziennie, nie wszystko naraz.'],['Twoje zdania','Pole „jedno zdanie po swojemu” robi największą różnicę.'],['Własne zdjęcia','W domu, przy dziennym świetle. Metka i wady z bliska.'],['Markowe rzeczy','Przy Nike czy Hugo Boss dodaj zdjęcie metki i wszywki.'],['Jedno konto','Nie zakładaj drugiego. Vinted łączy konta i blokuje wszystkie.'],['Nie usuwaj i nie wrzucaj na nowo masowo','Masowe kasowanie i ponowne wystawianie wygląda jak sklep.'],['Rzeczy robione ręcznie','Ich sprzedaż też łamie regulamin zwykłego konta.'],['Odpowiadaj po ludzku','Zakładka Odpowiedzi ma gotowce w twoim stylu.']];
 const tip=([b,p])=>`<div class="tip"><b>${esc(b)}</b><p>${esc(p)}</p></div>`;
 $('tips1').innerHTML=T1.map(tip).join('');$('tips2').innerHTML=T2.map(tip).join('');
-if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* ===== aktualizacje (tylko w zainstalowanej aplikacji) ===== */
+const APP_VERSION='2.1';
+const PWA=(location.protocol==='https:'&&location.hostname.endsWith('github.io'))||location.hostname==='localhost';
+$('ver').textContent='Wersja '+APP_VERSION;$('ver2').textContent='Wersja aplikacji: '+APP_VERSION+'. Aktualizacje pobierają się same przy uruchomieniu.';
+const vNum=v=>String(v).split('.').map(Number).reduce((a,x,i)=>a+x/1000**i,0);
+const U={el:$('upd'),h:$('upd-h'),p:$('upd-p'),b:$('upd-b'),n:$('upd-n'),ok:$('upd-ok')};
+const showNotes=(ver,notes)=>{U.el.hidden=false;U.h.textContent='Zaktualizowano do wersji '+ver;U.p.textContent='Co nowego:';U.b.style.width='100%';U.n.innerHTML=(notes||[]).map(x=>'<li>'+esc(x)+'</li>').join('');U.n.hidden=!notes||!notes.length;U.ok.hidden=false;U.ok.onclick=()=>{U.el.hidden=true}};
+const update=async()=>{
+const pend=ls.get('vg-upd',null);if(pend){ls.set('vg-upd',null);if(pend.v===APP_VERSION){showNotes(APP_VERSION,pend.n);return}if(Date.now()-(pend.t||0)<60000)return}
+U.el.hidden=false;U.h.textContent='Sprawdzam aktualizacje';U.p.textContent='Wersja '+APP_VERSION;U.b.style.width='15%';
+const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),4000);
+let info;try{info=await (await fetch('version.json?t='+Date.now(),{cache:'no-store',signal:ctl.signal})).json()}catch(e){}clearTimeout(to);
+if(!info||vNum(info.version)<=vNum(APP_VERSION)){U.el.hidden=true;return}
+U.h.textContent='Pobieram aktualizację '+info.version;U.p.textContent='Chwilka, zaraz się uruchomi.';
+try{const c=await caches.open('ogl-app');const fs=info.files||['./','index.html'];let done=0;
+for(const f of fs){const r=await fetch(f,{cache:'no-store'});if(!r.ok)throw 0;
+const len=+r.headers.get('content-length')||0,rd=r.body&&r.body.getReader();
+if(rd){const parts=[];let got=0;for(;;){const{done:d,value}=await rd.read();if(d)break;parts.push(value);got+=value.length;U.b.style.width=Math.round(((done+(len?Math.min(1,got/len):.5))/fs.length)*100)+'%';U.p.textContent='Pobrano '+Math.round(got/1024)+' KB'}
+await c.put(f==='./'?'./':f,new Response(new Blob(parts),{headers:{'content-type':r.headers.get('content-type')||''}}))}else await c.put(f,r.clone());
+done++;U.b.style.width=Math.round(done/fs.length*100)+'%'}
+const reg=await navigator.serviceWorker.getRegistration();reg&&reg.update().catch(()=>{});
+ls.set('vg-upd',{v:info.version,n:info.notes||[],t:Date.now()});U.h.textContent='Uruchamiam nową wersję';setTimeout(()=>location.reload(),300)}
+catch(e){U.h.textContent='Nie udało się pobrać';U.p.textContent='Spróbuję następnym razem. Uruchamiam obecną wersję.';setTimeout(()=>{U.el.hidden=true},1500)}};
+if(PWA&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});update();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&U.el.hidden){const last=ls.get('vg-chk',0);if(Date.now()-last>3600000){ls.set('vg-chk',Date.now());update()}}})}
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

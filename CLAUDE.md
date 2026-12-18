@@ -10,4 +10,4 @@ Granica: aplikacja pomaga, żeby uczciwe ogłoszenia wyglądały na to, czym są
 - Oszczędnie i szybko: tylu agentów, ilu trzeba, łatki wydawane od razu.
 - Wszystko po polsku.
 - Opisy w stylu użytkownika: potocznie, na luzie, jak pisane z telefonu.
-- Aplikacja: jeden plik index.html + manifest.json + sw.js (PWA, GitHub Pages, gałąź main). Przy zmianie podbij wersję cache w sw.js.
+- Aplikacja: jeden plik index.html + manifest.json + sw.js (PWA, GitHub Pages, gałąź main). Przy każdej łatce podbij wersję w DWÓCH miejscach: APP_VERSION w index.html i "version" w version.json, a w "notes" wpisz po polsku, co nowego. Wtedy telefon pokaże ekran z paskiem pobierania i listę zmian.

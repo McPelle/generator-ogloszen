@@ -1,5 +1,5 @@
 {
- "version": "3.7",
+ "version": "3.8",
  "files": [
   "./",
   "index.html",
@@ -9,8 +9,10 @@
   "icons/icon-180.png"
  ],
  "notes": [
-  "Odstęp między wystawieniami: aplikacja pilnuje ok. 45 minut, żeby nie wystawiać wszystkiego naraz.",
-  "Wystawiam dziś dobiera rzeczy różnych marek i kategorii, a słabe ogłoszenia każe najpierw poprawić.",
-  "Przypomnienie o kopii zapasowej raz w tygodniu, kopia zawiera też dziennik sygnałów."
+  "Zdjęcie do podglądu przy rzeczy, widać je w Planie i w Wystawiam dziś.",
+  "Popraw tekst: szybka edycja opisu prosto w Planie.",
+  "Moje zwroty: twoje zdania, które generator czasem wplata.",
+  "Portfel Vinted w Planie: ile ze sprzedaży, ile wypłacone, ile czeka.",
+  "Tabela rozmiarów butów i ubrań w Kupuję."
  ]
 }

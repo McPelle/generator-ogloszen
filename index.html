@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
-<meta name="theme-color" content="#c99a5b">
+<meta name="theme-color" content="#ffc875">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ogłoszenia">
@@ -94,6 +94,53 @@ textarea{min-height:80px;resize:vertical}
 .mbtn{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:2;border:0;border-radius:99px;background:#1d1b16;color:#fff;font:700 14px Archivo,sans-serif;min-height:40px;padding:0 14px}
 .st>:first-child{margin-top:auto;flex:none}.st>:last-child{margin-bottom:auto}
 @media(prefers-reduced-motion:reduce){.st .pb i{transition:none}}
+
+/* ===== wygląd 2.6 ===== */
+:root{--bg:light-dark(#fbf6ee,#17130f);--card:light-dark(#ffffff,#231e18);--ink:light-dark(#1f1a14,#f5efe6);--mute:light-dark(#6f665a,#b3a998);--line:light-dark(#efe6d8,#3a3229);
+--acc:#f0532d;--acc2:#ffb648;--box:light-dark(#ffc875,#6b4a22);--ok:#2b8a57;--warn:#d38b00;--sh:0 1px 2px rgba(60,40,10,.06),0 6px 18px rgba(60,40,10,.07)}
+body{font-feature-settings:"ss01"}
+header{background:linear-gradient(160deg,#ffd796 0%,#ffb46b 100%);color:#2a1d10;padding-bottom:16px;border-radius:0 0 22px 22px;box-shadow:var(--sh)}
+header{background:light-dark(linear-gradient(160deg,#ffd796 0%,#ffb46b 100%),linear-gradient(160deg,#5a3d1d 0%,#3b2714 100%));color:light-dark(#2a1d10,#fbe9cf)}
+header h1{font-size:26px;letter-spacing:-.01em}
+.bbtn,.mbtn{background:#ffffffcc;color:#2a1d10;box-shadow:0 1px 4px rgba(0,0,0,.12);backdrop-filter:blur(6px)}
+main{padding-top:18px}
+h2{font-size:21px;letter-spacing:-.01em}
+label{color:var(--ink)}
+input,select,textarea{border:1.5px solid var(--line);border-radius:12px;background:var(--card);box-shadow:inset 0 1px 2px rgba(0,0,0,.03)}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px #f0532d33}
+.seg{background:light-dark(#f1e7d7,#2d261e);border-radius:14px}
+.seg button.on{background:var(--card);box-shadow:var(--sh);color:var(--acc)}
+.btn{border-radius:14px;background:linear-gradient(180deg,#ff6a44,#ec4a24);box-shadow:0 4px 14px #f0532d55;letter-spacing:.01em}
+.btn:active{transform:translateY(1px)}
+.btn.alt{background:var(--card);box-shadow:var(--sh);border:1.5px solid var(--line)}
+.out,.tip,.item,.kpi div,.score,.nick{border:0;box-shadow:var(--sh);border-radius:16px}
+.out{padding:16px}.tip{padding:14px 16px}
+.kpi b{color:var(--acc)}
+.day{font-size:16px;color:var(--acc);margin-top:22px}
+.tag.s0{background:light-dark(#f1e7d7,#3a3229)}.tag.s1{background:var(--acc2);color:#2a1d10}
+.acts button,.nick button{border-radius:11px;background:light-dark(#fbf6ee,#2d261e);border:1.5px solid var(--line)}
+.warn{border-radius:14px}
+nav{background:var(--card);border-top:0;box-shadow:0 -4px 18px rgba(60,40,10,.08);border-radius:18px 18px 0 0}
+nav button.on{color:var(--acc)}
+nav button.on svg{background:#f0532d1f;border-radius:10px;padding:3px;width:30px;height:30px;margin:-3px}
+details summary{list-style:none}details summary::-webkit-details-marker{display:none}details summary::after{content:" ▾";color:var(--acc)}
+/* ekran tytułowy */
+.st{background:radial-gradient(120% 80% at 50% 0%,#fff1d6 0%,#ffd28a 45%,#ffad5e 100%);color:#2a1d10}
+.st h1{color:#2a1d10;text-shadow:0 2px 0 #ffffff88}
+.st .vp{background:#2a1d10;color:#ffd796;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.st .ss{color:#5a4128}
+.st .pb{background:#ffffff88;box-shadow:inset 0 1px 3px rgba(0,0,0,.12)}.st .pb i{background:linear-gradient(90deg,#f0532d,#ff8a3d)}
+.st .menu button{background:#ffffffd9;color:#2a1d10;box-shadow:0 4px 14px rgba(120,60,10,.15)}
+.st .menu button small{color:#6f5a40}
+.st .menu button.big{background:linear-gradient(180deg,#ff6a44,#ec4a24);color:#fff}.st .menu button.big small{color:#ffe2d6}
+.st .nw{background:#ffffffd9;color:#2a1d10;box-shadow:0 4px 14px rgba(120,60,10,.12)}
+.st svg{filter:drop-shadow(0 8px 14px rgba(90,40,0,.25))}
+:root[data-theme=dark] .st{background:radial-gradient(120% 80% at 50% 0%,#4a3420 0%,#2a1d10 60%,#1a120a 100%);color:#fbe9cf}
+:root[data-theme=dark] .st h1{color:#fbe9cf;text-shadow:none}:root[data-theme=dark] .st .ss{color:#d9c3a3}
+:root[data-theme=dark] .st .menu button:not(.big),:root[data-theme=dark] .st .nw{background:#3a2a1a;color:#fbe9cf}:root[data-theme=dark] .st .menu button small{color:#d9c3a3}
+:root[data-theme=dark] .st .vp{background:#ffd796;color:#2a1d10}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .st{background:radial-gradient(120% 80% at 50% 0%,#4a3420 0%,#2a1d10 60%,#1a120a 100%);color:#fbe9cf}:root:not([data-theme=light]) .st h1{color:#fbe9cf;text-shadow:none}:root:not([data-theme=light]) .st .ss{color:#d9c3a3}:root:not([data-theme=light]) .st .menu button:not(.big),:root:not([data-theme=light]) .st .nw{background:#3a2a1a;color:#fbe9cf}:root:not([data-theme=light]) .st .menu button small{color:#d9c3a3}:root:not([data-theme=light]) .st .vp{background:#ffd796;color:#2a1d10}}
+@media(prefers-reduced-motion:reduce){.btn:active{transform:none}}
 </style>
 </head>
 <body>
@@ -109,6 +156,8 @@ textarea{min-height:80px;resize:vertical}
 <button class="big" data-go="v-dzis" type="button">Wystawiam dziś<small id="st-dzis">rzeczy po kolei, kopiuj i gotowe</small></button>
 <button class="big" data-go="v-new" type="button" style="background:#c99a5b;color:#1d1b16">Nowe ogłoszenie<small style="color:#3b2d1e">Jedno albo całą listą</small></button>
 <button data-go="v-plan" type="button">Plan<small id="st-plan">na dziś</small></button>
+<button data-go="v-neg" type="button">Negocjuj<small>Oferty i oszustwa</small></button>
+<button data-go="v-buy" type="button">Kupuję<small>Okazje i pytania</small></button>
 <button data-go="v-nick" type="button">Nick<small>Generator nicków</small></button>
 <button data-go="v-odp" type="button">Odpowiedzi<small>Dla kupujących</small></button>
 <button data-go="v-tips" type="button">Porady<small>Jak nie dostać bana</small></button>
@@ -215,6 +264,7 @@ kubek ikea"></textarea>
 <h3>Opis</h3><p class="d" id="o-d"></p>
 <p class="hint" id="o-p"></p>
 </div>
+<div id="o-z" hidden></div>
 <div id="o-s"></div>
 <div id="o-w"></div>
 <div class="btns">
@@ -277,6 +327,57 @@ kubek ikea"></textarea>
 <div id="odp"></div>
 </section>
 
+<!-- NEGOCJUJ -->
+<section class="view" id="v-neg">
+<div class="seg"><button id="ng-s" class="on" type="button">Sprzedaję</button><button id="ng-k" type="button">Kupuję</button></div>
+<div id="ng-sell">
+<h2>Ktoś daje ofertę</h2>
+<label for="ns-it">Rzecz z planu (opcjonalnie)</label>
+<select id="ns-it"><option value="">Wpiszę ręcznie</option></select>
+<div class="row"><div><label for="ns-c">Moja cena, zł</label><input id="ns-c" type="number" inputmode="numeric"></div><div><label for="ns-min">Najniżej, zł</label><input id="ns-min" type="number" inputmode="numeric"></div></div>
+<label for="ns-o">Oferta kupującego, zł</label><input id="ns-o" type="number" inputmode="numeric">
+<div class="chk"><label><input type="checkbox" id="ns-kilka"> Kupuje kilka rzeczy</label><label><input type="checkbox" id="ns-nowy"> Nowe konto, 0 ocen</label></div>
+<button class="btn" id="ns-go" type="button">Co odpisać?</button>
+<div id="ns-r"></div>
+</div>
+<div id="ng-buy" hidden>
+<h2>Chcę coś kupić taniej</h2>
+<div class="row"><div><label for="nb-c">Cena w ogłoszeniu, zł</label><input id="nb-c" type="number" inputmode="numeric"></div><div><label for="nb-max">Mój maks, zł</label><input id="nb-max" type="number" inputmode="numeric"></div></div>
+<label for="nb-d">Jak długo wisi</label>
+<select id="nb-d"><option value="0">Nowe, kilka dni</option><option value="1">Ponad 2 tygodnie</option><option value="2">Ponad miesiąc</option></select>
+<button class="btn" id="nb-go" type="button">Ile zaproponować?</button>
+<div id="nb-r"></div>
+<h2>Kilka rzeczy od jednej osoby</h2>
+<label for="nz-l">Ceny rzeczy, po przecinku</label><input id="nz-l" placeholder="np. 30, 45, 25" inputmode="decimal">
+<button class="btn alt" id="nz-go" type="button">Policz ofertę na zestaw</button>
+<div id="nz-r"></div>
+</div>
+<h2>Wykrywacz oszustw</h2>
+<p class="hint">Wklej wiadomość od kupującego albo sprzedającego.</p>
+<textarea id="sc-t" rows="4" placeholder="np. Zapłacę BLIKIEM, podaj numer na WhatsApp"></textarea>
+<button class="btn alt" id="sc-go" type="button">Sprawdź wiadomość</button>
+<div id="sc-r"></div>
+</section>
+
+<!-- KUPUJĘ -->
+<section class="view" id="v-buy">
+<h2>Czy to okazja?</h2>
+<label for="bo-co">Co to</label><input id="bo-co" placeholder="np. kurtka">
+<div class="row"><div><label for="bo-m">Marka</label><input id="bo-m" placeholder="np. The North Face"></div><div><label for="bo-st">Stan</label><select id="bo-st"><option value="bdb">Bardzo dobry</option><option value="db" selected>Dobry</option><option value="zad">Zadowalający</option><option value="nbm">Nowy bez metki</option><option value="nzm">Nowy z metką</option></select></div></div>
+<label for="bo-c">Cena, zł</label><input id="bo-c" type="number" inputmode="numeric">
+<button class="btn" id="bo-go" type="button">Oceń cenę</button>
+<div id="bo-r"></div>
+<h2>Zapytaj sprzedającego</h2>
+<div id="bq"></div>
+<h2>Zanim klikniesz „Kup”</h2>
+<div id="bc"></div>
+<h2>Szukam</h2>
+<div class="row"><div><label for="sz-co">Czego</label><input id="sz-co" placeholder="np. kurtka zimowa"></div><div><label for="sz-r">Rozmiar</label><input id="sz-r" placeholder="np. L"></div></div>
+<label for="sz-max">Maks, zł</label><input id="sz-max" type="number" inputmode="numeric">
+<button class="btn alt" id="sz-add" type="button">Dodaj do listy</button>
+<div id="sz-l" style="margin-top:10px"></div>
+</section>
+
 <!-- PORADY -->
 <section class="view" id="v-tips">
 <p class="hint" id="ver2" style="margin:0 0 10px"></p>
@@ -302,8 +403,8 @@ Nazwa użytkownika</p></div>
 <nav>
 <button class="on" data-v="v-new" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Nowe</button>
 <button data-v="v-plan" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Plan</button>
-<button data-v="v-nick" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Nick</button>
-<button data-v="v-odp" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Odpowiedzi</button>
+<button data-v="v-neg" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 11l3-3 4 4 3-3"/><path d="M3 7l4 4M21 7l-4 4M7 11l-2 6h14l-2-6"/></svg>Negocjuj</button>
+<button data-v="v-buy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Kupuję</button>
 <button data-v="v-tips" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Porady</button>
 </nav>
 <div class="toast" id="toast"></div>
@@ -328,7 +429,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 
 /* ===== nawigacja ===== */
 const stack=[];
-const showV=v=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===v));if(v==='v-plan')renderPlan();if(v==='v-dzis')renderDzis();document.querySelector('main').scrollTop=0};
+const showV=v=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===v));if(v==='v-plan')renderPlan();if(v==='v-dzis')renderDzis();if(v==='v-neg')fillNs();document.querySelector('main').scrollTop=0};
 const go=v=>{if(stack[stack.length-1]!==v){stack.push(v);try{history.pushState({v},'')}catch(e){}}showV(v)};
 const openMenu=()=>{const st=$('st');if(!st.hidden)return;st.hidden=false;$('st-pb').hidden=true;$('st-s').textContent='';menuFn&&menuFn();try{history.pushState({m:1},'')}catch(e){}};
 let menuFn=null;
@@ -509,7 +610,7 @@ const FOTO={buty:'Oba buty z boku, podeszwy, środek z wkładką, metka z rozmia
 const fotoFor=k=>ODZ.includes(k)?'Na wieszaku albo na płasko w domu, przód i tył, metka z marką i rozmiarem, materiał z bliska, wady z bliska. Bez białego tła jak w sklepie.':(FOTO[k]||FOTO.inne);
 
 /* ===== generowanie ===== */
-const show=()=>{cur=mode==='item'?genItem():genLot();$('o-t').textContent=cur.t;$('o-d').textContent=cur.d;$('o-p').textContent=cur.p;$('o-f').textContent=mode==='item'?fotoFor(cur.kat):'Jedno zdjęcie całej paczki i jedno z bliska, żeby było widać, co to.';renderAssess(assess(cur));$('res').hidden=false;$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
+const show=()=>{cur=mode==='item'?genItem():genLot();$('o-t').textContent=cur.t;$('o-d').textContent=cur.d;$('o-p').textContent=cur.p;{const z=mode==='item'?sezon(cur.kat,cur.co):null;$('o-z').hidden=!z;if(z){$('o-z').className='warn '+(z.ok?'good':'mid');$('o-z').textContent=z.t}}$('o-f').textContent=mode==='item'?fotoFor(cur.kat):'Jedno zdjęcie całej paczki i jedno z bliska, żeby było widać, co to.';renderAssess(assess(cur));$('res').hidden=false;$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
 $('gen').onclick=show;$('again').onclick=show;
 $('cp-t').onclick=()=>cur&&copy(cur.t);$('cp-d').onclick=()=>cur&&copy(cur.d);$('cp-a').onclick=()=>copy($('appeal').textContent);
 const FIELDS=['i-co','i-kat','i-marka','i-rozm','i-kolor','i-mat','i-kroj','i-wkl','i-pud','i-dzial','i-zest','i-stan','i-ile','i-czemu','i-wady','i-wym','i-od','i-dym','i-zw','i-cena','i-dl','l-co','l-ile','l-rozm','l-skad','l-stan','l-koszt','l-uwagi'];
@@ -526,7 +627,7 @@ $('p-dzien').value=String(ls.get('vg-perday',3));
 $('p-dzien').onchange=()=>{ls.set('vg-perday',+$('p-dzien').value);renderPlan()};
 $('p-q').addEventListener('input',()=>renderPlan());
 const ST=['do wystawienia','wystawione','sprzedane'];
-const card=(i,pre='')=>`<div class="item"><div class="top"><div><b>${pre}${esc(i.t)}</b>${i.kind==='lot'?'<small>paczka resztek</small>':''}${i.s<2&&i.c?`<small>cena ${esc(i.c)} zł</small>`:''}${i.s===2?`<small>${i.zl?esc(i.zl)+' zł, ':''}${esc(i.sd||'')}${i.w?', wysłane':''}</small>`:''}</div><span class="tag s${i.s}">${ST[i.s]}</span></div><div class="acts">
+const card=(i,pre='')=>`<div class="item"><div class="top"><div><b>${pre}${esc(i.t)}</b>${i.kind==='lot'?'<small>paczka resztek</small>':''}${i.s<2&&i.c?`<small>cena ${esc(i.c)} zł${i.min?', najniżej '+esc(i.min)+' zł':''}</small>`:''}${i.s===0&&i.kind==='item'&&(z=>z&&!z.ok)(sezon(i.kat,i.co))?'<small>poza sezonem</small>':''}${i.s===2?`<small>${i.zl?esc(i.zl)+' zł, ':''}${esc(i.sd||'')}${i.w?', wysłane':''}</small>`:''}</div><span class="tag s${i.s}">${ST[i.s]}</span></div><div class="acts">
 <button data-a="cp" data-id="${i.id}" type="button">Kopiuj opis</button>
 ${i.s===0?`<button data-a="next" data-id="${i.id}" type="button">Wystawiłem</button>`:''}
 ${i.s===1&&!i.ask?`<button data-a="ask" data-id="${i.id}" type="button">Sprzedane</button>`:''}
@@ -538,7 +639,9 @@ ${i.ask?`<div class="acts"><input id="zl-${i.id}" type="number" inputmode="numer
 const renderStats=()=>{
 const y=String(new Date().getFullYear()),ys=items.filter(i=>i.s===2&&(i.sd||'').startsWith(y)),n=ys.length,zl=ys.reduce((a,i)=>a+(+i.zl||0),0);
 const bar=(v,max,lab,txt)=>`<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${lab}</span><b>${txt}</b></div><div style="height:10px;background:var(--line);border-radius:99px;margin-top:4px"><div style="height:100%;width:${Math.min(100,v/max*100)}%;background:${v>=max?'var(--acc)':'var(--ok)'};border-radius:99px"></div></div></div>`;
-$('year').innerHTML=`<h3>Sprzedaż w ${y} roku</h3>`+bar(n,30,'Sprzedane rzeczy',n+' z 30')+bar(zl,8600,'Przychód',zl+' z ok. 8600 zł')+'<p class="hint">Vinted ocenia handel po liczbie zamówień i przychodzie. 30 sprzedaży albo 2000 € to raport do skarbówki (DAC7), nie automatyczny ban.</p>';
+const sold=items.filter(i=>i.s===2),dts=sold.filter(i=>i.on&&i.sd).map(i=>Math.max(0,Math.round((dd(i.sd)-dd(i.on))/864e5))),avgD=dts.length?Math.round(dts.reduce((a,b)=>a+b,0)/dts.length):null,avgP=sold.filter(i=>i.zl).length?Math.round(sold.reduce((a,i)=>a+(+i.zl||0),0)/sold.filter(i=>i.zl).length):null;
+const kc={};sold.forEach(i=>i.kat&&(kc[i.kat]=(kc[i.kat]||0)+1));const topK=Object.entries(kc).sort((a,b)=>b[1]-a[1])[0];
+$('year').innerHTML=`<h3>Sprzedaż w ${y} roku</h3>`+(sold.length?`<div class="kpi" style="margin:8px 0 0"><div><b>${avgD??'–'}</b><span>dni do sprzedaży</span></div><div><b>${avgP??'–'}</b><span>zł średnio</span></div><div><b style="font-size:16px">${topK?esc(KATN[topK[0]]||topK[0]):'–'}</b><span>schodzi najlepiej</span></div></div>`:'')+bar(n,30,'Sprzedane rzeczy',n+' z 30')+bar(zl,8600,'Przychód',zl+' z ok. 8600 zł')+'<p class="hint">Vinted ocenia handel po liczbie zamówień i przychodzie. 30 sprzedaży albo 2000 € to raport do skarbówki (DAC7), nie automatyczny ban.</p>';
 const act=items.filter(i=>i.s<2&&i.kind==='item'),w=[];
 if(act.length>=4){const nz=act.filter(i=>i.stan==='nzm'||i.stan==='nbm').length;if(nz/act.length>.3)w.push(`Nowe rzeczy to ${Math.round(nz/act.length*100)}% ogłoszeń. Przeplataj je z używanymi.`)}
 if(act.length>=5){const c={};act.forEach(i=>i.marka&&(c[i.marka]=(c[i.marka]||0)+1));const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(top&&top[1]/act.length>.5)w.push(`Ponad połowa ogłoszeń to ${cap(top[0])}. Wystawiaj na przemian z innymi.`)}
@@ -559,7 +662,7 @@ while(k<todoA.length){const n=day===0?left:per;if(n>0){const part=todoA.slice(k,
 const lf=lots.filter(m);if(lf.length)h+='<div class="day">Paczki resztek, jedna naraz</div><p class="hint">'+(lotOn?'Jedna paczka jest wystawiona. Następna po jej sprzedaży.':'Teraz wystaw tylko pierwszą.')+'</p>'+lf.map(l=>card(l,lotOn||l!==lots[0]?'Później: ':'Teraz: ')).join('');
 const of=on.filter(m),sf=sold.filter(m);
 const ship=sf.filter(i=>!i.w),dr=of.filter(longOn),rest=of.filter(i=>!longOn(i));
-if(ship.length)h+='<div class="day">Do wysłania</div>'+ship.map(i=>card(i)).join('');
+if(ship.length)h+='<div class="day">Do wysłania</div><p class="hint">Pakowanie: rzecz czysta i złożona, w woreczek, potem w karton albo foliopak. Etykieta z Vinted na wierzchu. Zrób zdjęcie paczki przed nadaniem.</p>'+ship.map(i=>card(i)).join('');
 if(dr.length)h+='<div class="day">Wiszą długo, obniż cenę</div><p class="hint">Wystawione ponad 10 dni temu. Obniż w Vinted o ok. 10% i kliknij „Obniżyłem”.</p>'+dr.map(i=>card({...i,drop:1})).join('');
 if(rest.length)h+='<div class="day">Wystawione</div>'+rest.map(i=>card(i)).join('');
 const sh=sf.filter(i=>i.w);if(sh.length)h+='<div class="day">Sprzedane</div>'+sh.slice().reverse().map(i=>card(i)).join('');
@@ -595,7 +698,7 @@ const renderDzis=()=>{const{a,left}=todayList(),done=items.filter(i=>i.on===toda
 if(!a.length){$('dz').innerHTML=`<div class="tip"><b>${left?'Na dziś nie ma nic w planie':'Na dziś wystarczy'}</b><p>${left?'Dodaj rzeczy w zakładce Nowe albo całą listą.':`${g('Wystawiłeś','Wystawiłaś')} dziś ${done}. Reszta jutro, tak jest bezpieczniej.`}</p></div>`+(dzSkip.length?'<button class="btn alt" id="dz-r" type="button">Pokaż pominięte</button>':'');const r=$('dz-r');if(r)r.onclick=()=>{dzSkip=[];renderDzis()};return}
 const i=a[0];
 $('dz').innerHTML=`<p class="hint">${done+1}. rzecz dziś, zostało ${a.length} na dziś</p>
-<div class="out" style="margin-top:6px"><h3>Tytuł</h3><p class="t">${esc(i.t)}</p>${i.c?`<h3>Cena</h3><p class="t">${esc(i.c)} zł</p>`:''}<h3>Opis</h3><p class="d">${esc(i.d)}</p></div>
+<div class="out" style="margin-top:6px"><h3>Tytuł</h3><p class="t">${esc(i.t)}</p>${i.c?`<h3>Cena</h3><p class="t">${esc(i.c)} zł <span style="font-size:14px;font-weight:600;color:var(--mute)">najniżej ${esc(i.min||r1(i.c*.8))} zł</span></p>`:''}<h3>Opis</h3><p class="d">${esc(i.d)}</p></div>
 <div class="btns"><button class="btn alt" data-z="t" type="button">Kopiuj tytuł</button><button class="btn alt" data-z="d" type="button">Kopiuj opis</button>${i.c?'<button class="btn alt" data-z="c" type="button">Kopiuj cenę</button>':''}<button class="btn alt" data-z="a" type="button">Kopiuj wszystko</button></div>
 <div class="tip" style="margin-top:12px"><b>Zdjęcia</b><p>${esc(i.kind==='lot'?'Jedno zdjęcie całej paczki i jedno z bliska.':fotoFor(i.kat))}</p></div>
 <button class="btn" data-z="ok" type="button">Gotowe, wystawione</button>
@@ -626,6 +729,62 @@ const it=genItem();if(r.c)it.c=r.c;const a=assess(it);if(a.s<65)low.push(it.t);
 items.push({id:Date.now()+n,s:0,on:'',t:it.t,d:it.d,kind:'item',stan:it.stan,marka:it.marka,co:it.co,rozm:it.rozm,kat:it.kat,od:'',c:it.c,f:getF()});n++}
 store();clearF();$('q-list').value='';
 $('q-res').innerHTML=`<div class="warn ${low.length?'mid':'good'}">Dodane do planu: ${n}.${low.length?'<br>Do sprawdzenia (niska ocena): '+low.map(esc).join(', ')+'. Otwórz w Planie i kliknij Edytuj.':' Dopisz w Planie do kilku rzeczy jedno zdanie od siebie, to opisy będą jeszcze bardziej twoje.'}</div>`};
+
+/* ===== sezon ===== */
+const KATN={gora:'Bluzy, swetry',kurtki:'Kurtki',dol:'Spodnie',sukienki:'Sukienki',buty:'Buty',akces:'Dodatki',dom:'Dom',el:'Elektronika',ksiazki:'Książki, gry',zabawki:'Zabawki',sport:'Sport',inne:'Inne'};
+const SEZ={kurtki:[9,10,11,12,1,2],gora:[9,10,11,12,1,2,3],sukienki:[4,5,6,7,8],zabawki:[11,12],sport:[3,4,5,6,7,8,9]};
+const MN=['','styczeń','luty','marzec','kwiecień','maj','czerwiec','lipiec','sierpień','wrzesień','październik','listopad','grudzień'];
+const sezon=(kat,co)=>{let m=SEZ[kat];co=co||'';if(/szort|spodenk|klapk|sandał|kąpiel|bikini|t-?shirt|koszulk/.test(co))m=[4,5,6,7,8];if(/zimow|puchow|kozak|czapk|szalik|rękawicz|sweter|polar/.test(co))m=[10,11,12,1,2];if(!m)return null;const now=new Date().getMonth()+1;if(m.includes(now))return{ok:1,t:'Teraz sezon, dobry moment na wystawienie.'};let n=now,k=0;while(!m.includes(n)&&k<12){n=n%12+1;k++}return{ok:0,t:`Najlepiej schodzi od: ${MN[n]}. Możesz wystawić teraz, ale taniej, albo poczekać.`}};
+
+/* ===== negocjacje ===== */
+const r1=x=>x<50?Math.round(x):r5(x);
+$('ng-s').onclick=()=>{$('ng-s').classList.add('on');$('ng-k').classList.remove('on');$('ng-sell').hidden=false;$('ng-buy').hidden=true};
+$('ng-k').onclick=()=>{$('ng-k').classList.add('on');$('ng-s').classList.remove('on');$('ng-sell').hidden=true;$('ng-buy').hidden=false};
+const fillNs=()=>{const sel=$('ns-it'),v=sel.value;sel.innerHTML='<option value="">Wpiszę ręcznie</option>'+items.filter(i=>i.s===1||i.s===0).map(i=>`<option value="${i.id}">${esc(i.t)}${i.c?' · '+esc(i.c)+' zł':''}</option>`).join('');sel.value=v};
+$('ns-it').onchange=()=>{const i=items.find(x=>x.id==$('ns-it').value);if(i){$('ns-c').value=i.c||'';$('ns-min').value=i.min||(i.c?r1(i.c*.8):'')}};
+const said=(arr)=>pick(arr);
+$('ns-go').onclick=()=>{const c=+$('ns-c').value,o=+$('ns-o').value;let mn=+$('ns-min').value||r1(c*.8);const kilka=$('ns-kilka').checked;
+if(!c||!o){$('ns-r').innerHTML='<div class="warn mid">Wpisz swoją cenę i ofertę.</div>';return}
+if(kilka)mn=r1(mn*.95);
+let dec,txt,cnt=0;
+if(o>=c*.95){dec='Przyjmij';txt=said(['Dobra, pasuje, przyjmuję.','Okej, może być, akceptuję ofertę.'])}
+else if(o>=mn&&c-o<=Math.max(5,c*.12)){dec='Przyjmij, różnica jest mała';txt=said(['Dobra, niech będzie, przyjmuję.','Okej, pasuje, akceptuję.'])}
+else if(o>=mn){cnt=Math.max(mn,r1((o+c)/2));dec='Kontroferta '+cnt+' zł';txt=said([`Za ${o} trochę mało, ale za ${cnt} zł mogę dać, co ty na to?`,`Spotkajmy się w połowie, ${cnt} zł i biorę się za pakowanie.`,`Mogę zejść do ${cnt} zł, wiadomo, taniej już nie bardzo.`])}
+else if(o>=c*.5){cnt=mn;dec='Kontroferta na twoje minimum: '+cnt+' zł';txt=said([`Za ${o} niestety nie dam rady, najniżej ${cnt} zł.`,`Za mało trochę, ${cnt} zł to moja ostatnia cena.`])}
+else{dec='Odmów grzecznie';txt=said(['Niestety za tyle nie, ale dzięki za propozycję.','Za mało niestety, cena i tak jest już niska.'])}
+if(kilka&&cnt)txt+=' Za kilka rzeczy razem jedna paczka, także taniej wychodzi.';
+const it=items.find(x=>x.id==$('ns-it').value);if(it&&$('ns-min').value){it.min=+$('ns-min').value;store()}
+$('ns-r').innerHTML=`<div class="out"><h3>Decyzja</h3><p class="t">${esc(dec)}</p><h3>Odpowiedź</h3><p class="d" id="ns-txt">${esc(txt)}</p></div><button class="btn alt" id="ns-cp" type="button">Kopiuj odpowiedź</button>`+($('ns-nowy').checked?'<div class="warn mid">Nowe konto bez ocen to nic złego, ale płatność tylko przez Vinted, nigdy poza.</div>':'')+'<p class="hint">Ofertę przyjmujesz albo kontrujesz przyciskiem w Vinted. Ta odpowiedź to wiadomość do kupującego.</p>';
+$('ns-cp').onclick=()=>copy(txt)};
+$('nb-go').onclick=()=>{const c=+$('nb-c').value,mx=+$('nb-max').value||c,d=+$('nb-d').value;if(!c){$('nb-r').innerHTML='<div class="warn mid">Wpisz cenę z ogłoszenia.</div>';return}
+const f=[.82,.75,.7][d],first=Math.min(mx,r1(c*f)),second=Math.min(mx,r1((first+c)/2));
+const txt=pick([`Dzień dobry, czy {x} zł wchodzi w grę? Biorę od razu.`,`Cześć, dałbyś za {x} zł? Jak coś to od razu kupuję.`,`Dzień dobry, mogę zaproponować {x} zł? Płacę od razu przez Vinted.`]).replace('{x}',first);
+$('nb-r').innerHTML=`<div class="out"><h3>Plan</h3><p class="d">1. Pierwsza oferta: <b>${first} zł</b>.
+2. Jak odmówi albo da kontrę, możesz iść do ${second} zł.
+3. Twoja granica: ${mx} zł. Powyżej odpuść, takich rzeczy jest więcej.</p><h3>Wiadomość</h3><p class="d">${esc(txt)}</p></div><button class="btn alt" id="nb-cp" type="button">Kopiuj wiadomość</button><p class="hint">Ofertę najlepiej wysłać przyciskiem „Zaproponuj cenę” w Vinted. Grzeczna wiadomość obok zwiększa szansę.</p>`;
+$('nb-cp').onclick=()=>copy(txt)};
+$('nz-go').onclick=()=>{const a=$('nz-l').value.split(/[,;\s]+/).map(x=>parseFloat(x.replace(',','.'))).filter(x=>x>0);if(a.length<2){$('nz-r').innerHTML='<div class="warn mid">Wpisz co najmniej 2 ceny.</div>';return}
+const sum=a.reduce((x,y)=>x+y,0),off=a.length>=4?.2:a.length===3?.15:.1,pr=r1(sum*(1-off));const txt=`Cześć, chciałbym wziąć ${a.length} rzeczy razem, w sumie wychodzi ${Math.round(sum)} zł. Dałbyś za ${pr} zł? Jedna paczka, płacę od razu.`;
+$('nz-r').innerHTML=`<div class="out"><h3>Suma i propozycja</h3><p class="t">${Math.round(sum)} zł → ${pr} zł (−${Math.round(off*100)}%)</p><p class="d">${esc(txt)}</p></div><button class="btn alt" id="nz-cp" type="button">Kopiuj wiadomość</button><p class="hint">W Vinted dodaj rzeczy do zestawu i zaproponuj cenę za całość.</p>`;$('nz-cp').onclick=()=>copy(txt)};
+const SCAM=[[/blik|przelew|na konto|numer konta|revolut|paypal|western|zapłac\w* poza|płatność poza|poza vinted|gotówk/i,'Płatność poza Vinted. Tracisz ochronę, to najczęstsze oszustwo.'],[/whats ?app|telegram|messenger|signal|viber|napisz (na|do) (mnie )?(sms|numer)|\b\d{3}[ -]?\d{3}[ -]?\d{3}\b/i,'Przeniesienie rozmowy poza Vinted albo numer telefonu.'],[/https?:\/\/|www\.|bit\.ly|tinyurl|\.ru\b|link/i,'Link w wiadomości. Nie klikaj, to może być fałszywa strona płatności.'],[/kurier (odbierze|przyjedzie)|własn\w* kurier|wyślę kuriera|dhl|olx dostaw/i,'Własny kurier albo inna firma niż w Vinted.'],[/zablokowan\w* środk|potwierdź (płatność|dane|kartę)|weryfikacj\w* karty|podaj (dane )?kart|kod sms|kod blik/i,'Prośba o dane karty, kody albo „potwierdzenie” płatności.'],[/e-?mail|@\w+\.\w+/i,'Prośba o e-mail albo adres e-mail w wiadomości.'],[/pilne|od razu|natychmiast|szybko,? (bo|zanim)|dziś do/i,'Pośpiech i presja czasu.'],[/zwrot.*poza|odeślij.*najpierw|wyślij (najpierw|przed) zapłat/i,'Prośba o wysyłkę przed zapłatą albo zwrot poza Vinted.']];
+$('sc-go').onclick=()=>{const t=$('sc-t').value;if(!t.trim()){$('sc-r').innerHTML='';return}const f=SCAM.filter(([re])=>re.test(t)).map(x=>x[1]);
+$('sc-r').innerHTML=f.length?`<div class="warn ${f.length>1?'bad':'mid'}"><b>${f.length>1?'Bardzo podejrzane':'Uważaj'}</b><ul>${f.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul><p style="margin:6px 0 0">Zasada: płatność, wysyłka i rozmowa tylko w Vinted. Podejrzane konto zgłoś przyciskiem w profilu.</p></div>`:'<div class="warn good">Nie widzę typowych sygnałów oszustwa. Mimo to płatność i wysyłka tylko przez Vinted.</div>'};
+
+/* ===== kupuję ===== */
+$('bo-go').onclick=()=>{const co=val('bo-co'),m=val('bo-m'),st=$('bo-st').value,c=+$('bo-c').value;if(!c){$('bo-r').innerHTML='<div class="warn mid">Wpisz cenę.</div>';return}
+const k=detect(co)||'inne',ref=priceNum(k,m,st,0),q=c/ref;
+const [cls,lab,t]=q<=.7?['good','Okazja','Wyraźnie taniej niż zwykle. Sprawdź tylko zdjęcia metki i wady.']:q<=1.15?['good','Normalna cena','Cena typowa. Możesz spróbować zaproponować trochę mniej.']:q<=1.5?['mid','Raczej drogo','Spróbuj negocjować albo poszukaj innego ogłoszenia.']:['bad','Drogo','Wyraźnie powyżej typowej ceny. Chyba że to coś wyjątkowego.'];
+$('bo-r').innerHTML=`<div class="warn ${cls}"><b>${lab}</b><p style="margin:4px 0 0">${t} Typowo ok. ${ref} zł (orientacyjnie).</p></div>`+(q>.7?`<button class="btn alt" id="bo-neg" type="button">Przejdź do negocjacji</button>`:'');
+const b=$('bo-neg');if(b)b.onclick=()=>{$('nb-c').value=c;$('nb-max').value=Math.min(c,ref);go('v-neg');$('ng-k').click()}};
+const BQ=['Dzień dobry, może pan/pani podać wymiary na płasko, szerokość pod pachami i długość?','Cześć, mogę prosić o zdjęcie metki z rozmiarem i składem?','Dzień dobry, czy są jakieś wady, plamy, dziury, których nie widać na zdjęciach?','Cześć, mogę prosić o zdjęcie podeszwy?','Dzień dobry, czy rzecz jest z domu bez zwierząt i dymu?','Cześć, czy to oryginał? Mogę prosić o zdjęcie wszywki z kodem?','Dzień dobry, jaki ma pan/pani wzrost? Chcę zobaczyć, jak to leży.'];
+$('bq').innerHTML=BQ.map((q,i)=>`<div class="tip"><p>${esc(q)}</p><div class="acts"><button type="button" data-q="${i}">Kopiuj</button></div></div>`).join('');
+$('bq').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(b)copy(BQ[+b.dataset.q])});
+const BC=[['Oceny sprzedającego','Ile ocen i jakie. Przeczytaj kilka ostatnich.'],['Zdjęcia własne','Zdjęcia z internetu to sygnał ostrzegawczy, poproś o własne.'],['Metka i rozmiar','Rozmiary różnią się między markami, porównaj wymiary ze swoją rzeczą.'],['Wady','Zapytaj wprost, zanim kupisz.'],['Płatność tylko w Vinted','Wtedy masz ochronę kupującego i możesz zgłosić problem.'],['Po odbiorze','Sprawdź paczkę od razu. Problem zgłaszasz w Vinted, zanim potwierdzisz, że wszystko jest w porządku.']];
+$('bc').innerHTML=BC.map(([b,p])=>`<div class="tip"><b>${esc(b)}</b><p>${esc(p)}</p></div>`).join('');
+let szuk=ls.get('vg-szuk',[]);
+const renderSz=()=>{$('sz-l').innerHTML=szuk.length?szuk.map((x,i)=>`<div class="item"><div class="top"><div><b>${esc(x.co)}</b><small>${x.r?'rozm. '+esc(x.r)+', ':''}${x.max?'maks '+esc(x.max)+' zł':''}</small></div></div><div class="acts"><button type="button" data-sz="${i}">Znalezione, usuń</button></div></div>`).join(''):'<p class="hint">Lista jest pusta.</p>'};
+$('sz-add').onclick=()=>{const co=val('sz-co');if(!co)return;szuk.push({co,r:val('sz-r'),max:val('sz-max')});ls.set('vg-szuk',szuk);$('sz-co').value=$('sz-r').value=$('sz-max').value='';renderSz()};
+$('sz-l').addEventListener('click',e=>{const b=e.target.closest('button[data-sz]');if(b){szuk.splice(+b.dataset.sz,1);ls.set('vg-szuk',szuk);renderSz()}});renderSz();
 
 /* ===== nicki ===== */
 const NK={
@@ -658,6 +817,10 @@ const ODP=[
 ['Dodatkowe zdjęcie',()=>['Jasne, zrobię i wrzucę.','Spoko, zaraz dorzucę zdjęcie.','Pewnie, wieczorem dorobię.']],
 ['Po sprzedaży',()=>['Dzięki za zakup, paczka pójdzie najszybciej jak się da.','Dziękuję, wysyłam w 1-2 dni.','Dzięki, jak coś to pisz.']],
 ['Prośba o potwierdzenie',()=>['Daj znać jak dojdzie, czy wszystko okej.','Jak paczka dojdzie, potwierdź proszę, że wszystko w porządku.']],
+['Oferta dla polubień',()=>['Widzę, że polubiłeś, mogę zejść trochę z ceny, jak coś to pisz.','Dla ciebie mogę dać taniej, daj znać, nie?']],
+['Zestaw',()=>['Jak weźmiesz kilka rzeczy, dam taniej, wiadomo, jedna paczka.','Mogę zrobić zestaw, wtedy taniej wyjdzie i jedna wysyłka.']],
+['Prośba o ocenę',()=>['Dzięki jeszcze raz, jak wszystko okej, będę wdzięczny za ocenę.','Jak paczka doszła i wszystko spoko, zostaw proszę ocenę.']],
+['Ocena dla kupującego',()=>['Szybka płatność, miły kontakt, polecam.','Wszystko sprawnie, dzięki, polecam.']],
 ['Odmowa ceny',()=>['Niestety, za tyle nie dam rady, ale dzięki za propozycję.','Za mało niestety, najniżej mogę dać trochę mniej niż w ogłoszeniu.']]];
 const odpState={};
 const renderOdp=()=>{$('odp').innerHTML=ODP.map(([t,f],i)=>{const arr=f();const v=odpState[i]??0;return`<div class="tip"><b>${esc(t)}</b><p>${esc(arr[v%arr.length])}</p><div class="acts"><button type="button" data-o="c" data-i="${i}">Kopiuj</button><button type="button" data-o="n" data-i="${i}">Inna</button></div></div>`}).join('')};
@@ -670,7 +833,7 @@ const T2=[['Oszczędzaj czas: zniżki na zestawy','W ustawieniach Vinted włącz
 const tip=([b,p])=>`<div class="tip"><b>${esc(b)}</b><p>${esc(p)}</p></div>`;
 $('tips1').innerHTML=T1.map(tip).join('');$('tips2').innerHTML=T2.map(tip).join('');
 /* ===== ekran startowy, menu i aktualizacje ===== */
-const APP_VERSION='2.5';
+const APP_VERSION='2.6';
 const PWA=(location.protocol==='https:'&&location.hostname.endsWith('github.io'))||location.hostname==='localhost';
 $('ver').textContent='Wersja '+APP_VERSION;$('ver2').textContent='Wersja aplikacji: '+APP_VERSION+'. Aktualizacje pobierają się same przy uruchomieniu.';
 $('st-v').textContent='wersja '+APP_VERSION;

@@ -1,5 +1,5 @@
 {
- "version": "4.5",
+ "version": "4.6",
  "files": [
   "./",
   "index.html",
@@ -9,12 +9,8 @@
   "icons/icon-180.png"
  ],
  "notes": [
-  "Ustawienia w jednym miejscu, z testem aplikacji i stanem pamięci.",
-  "Wyszukiwarka funkcji w menu.",
-  "Zwijane sekcje w Poradach i Negocjuj.",
-  "Tryb weekendowy i dzień ciszy po sygnale od Vinted.",
-  "Puls: serie podobnych rzeczy, sąsiednie rozmiary, za dużo w miesiącu.",
-  "Ocena: kod produktu jak w sklepie, cena dużo wyższa niż twoje sprzedaże.",
-  "Plan: rzeczy, które pasują w zestaw."
+  "Konto na krawędzi: w Pulsie ustaw, ile masz ostrzeżeń od Vinted. Przy 2 aplikacja pilnuje bardzo ostrych zasad.",
+  "Plan ostatniej szansy z odhaczaniem i prośbą do Vinted o powody ostrzeżeń.",
+  "Przez 30 dni po blokadzie 1 rzecz dziennie, potem najwyżej 2 dziennie i 8 w tygodniu, tylko używane z 5/5, bez resztek i nowych."
  ]
 }

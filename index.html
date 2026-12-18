@@ -470,6 +470,7 @@ kubek ikea"></textarea>
 <div class="tip" style="border-color:var(--acc)"><b>Cel tej aplikacji</b><p>Sprzedajesz swoje rzeczy zgodnie z regulaminem Vinted i nie dostajesz bana. Wszystko tutaj jest temu podporządkowane.</p></div>
 <h2>Za co Vinted uznaje konto za sklep</h2>
 <div id="tips1"></div>
+<button class="btn alt" id="tut-b" type="button" style="margin:10px 0">Pokaż samouczek</button>
 <h2>Co robić</h2>
 <div id="tips2"></div>
 <h2>Gdy mimo to przyjdzie blokada</h2>
@@ -595,10 +596,10 @@ const brak=O.filter(([re])=>!re.test(t)).map(x=>x[1]);sc-=brak.length*5;sc=Math.
 const col=sc>=85?'var(--ok)':sc>=65?'var(--warn)':'var(--acc)';
 $('st-o').innerHTML=`<div class="score" style="margin-top:10px"><b style="color:${col}">${sc}</b><div style="flex:1;font-size:15px">${sc>=85?'Wygląda jak zwykła osoba.':sc>=65?'Prawie dobrze, popraw drobiazgi.':'Wygląda na sklep. Popraw w Vinted: Edytuj ogłoszenie.'}</div></div>${z.length?'<div class="warn bad" style="margin-top:8px"><ul>'+z.map(([,m])=>'<li>'+esc(m)+'</li>').join('')+'</ul></div>':''}${brak.length?'<div class="warn mid" style="margin-top:8px"><b>Brakuje, a broni przy zgłoszeniu:</b><ul>'+brak.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>Najprościej: wpisz tę rzecz niżej w formularz, kliknij „Napisz ogłoszenie” i podmień opis w Vinted (edycja, nie nowe ogłoszenie).</div>':''}`};
 /* ===== zdjęcie, zwroty ===== */
-let curImg=null;
+let curImg=null,imgFlag='';
 $('zw-t').value=ls.get('vg-zw','');$('zw-t').addEventListener('input',()=>ls.set('vg-zw',$('zw-t').value));
 const zwroty=()=>String(ls.get('vg-zw','')).split('\n').map(x=>x.trim()).filter(x=>x.length>3).map(x=>/[.?]$/.test(x)?x:x+'.');
-$('i-img').onchange=()=>{const f=$('i-img').files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,220/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);curImg=c.toDataURL('image/jpeg',.6);$('i-imgp').innerHTML=`<img src="${curImg}" alt="" style="max-width:110px;border-radius:10px;margin-top:6px">`;URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)};
+$('i-img').onchange=()=>{const f=$('i-img').files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,220/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);curImg=c.toDataURL('image/jpeg',.6);{const S=48,q=document.createElement('canvas');q.width=q.height=S;const x=q.getContext('2d');x.drawImage(im,0,0,S,S);const d=x.getImageData(0,0,S,S).data;let sum=0,bw=0,bn=0;for(let y=0;y<S;y++)for(let X=0;X<S;X++){const o=(y*S+X)*4,r=d[o],g2=d[o+1],b=d[o+2],l=(r+g2+b)/3;sum+=l;if(y<5||y>=S-5||X<5||X>=S-5){bn++;if(l>232&&Math.max(r,g2,b)-Math.min(r,g2,b)<14)bw++}}const av=sum/(S*S);imgFlag=bw/bn>.75?'zdjęcie na idealnie białym tle wygląda jak ze sklepu albo z internetu; zrób je w domu, na łóżku, krześle albo wieszaku':av<55?'zdjęcie jest bardzo ciemne; zrób je przy dziennym świetle':''}$('i-imgp').innerHTML=`<img src="${curImg}" alt="" style="max-width:110px;border-radius:10px;margin-top:6px">`+(imgFlag?`<div class="warn mid">Zdjęcie: ${esc(imgFlag)}.</div>`:'<div class="warn good">Zdjęcie wygląda naturalnie.</div>');URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)};
 const thumb=i=>i.img?`<img src="${i.img}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:10px;float:right;margin-left:8px">`:'';
 const genItem=()=>{
 const co=val('i-co')||'rzecz',kat=$('i-kat').value,marka=val('i-marka'),rozm=val('i-rozm'),kolor=val('i-kolor'),stan=$('i-stan').value,ton=$('i-ton').value,dl=+$('i-dl').value;
@@ -711,6 +712,8 @@ if(r.kind==='item'&&!$('i-fot').checked)add(20,'zdjęcia z internetu albo od pro
 if(r.t&&r.t.length>60)add(6,'bardzo długi tytuł z wieloma słowami wygląda jak pozycjonowanie sklepu; zostaw co, marka, rozmiar','mid');
 if(r.kind==='item'&&FAKE.test(r.marka||'')&&r.c&&r.c<20)add(8,'bardzo niska cena markowej rzeczy ściąga zgłoszenia o podróbkę; daj normalną cenę i zdjęcie metki','mid');
 {const f1=(r.d||'').split(/[.\n]/)[0].trim().toLowerCase();if(f1.length>12&&o.filter(i=>(i.d||'').split(/[.\n]/)[0].trim().toLowerCase()===f1).length>=2)add(8,'ten sam początek opisu co w kilku innych ogłoszeniach; kliknij „Inna wersja”','mid')}
+if(r.kind==='item'){const W=wzorce(),c=cecha(r).map(x=>x[0]),h=W.filter(w=>c.includes(w.k));if(h.length)add(8,'u ciebie zgłaszano już podobne ('+h.map(w=>w.t).join(', ')+'); uzupełnij teczkę dowodów i daj zdjęcie śladów użytkowania','mid')}
+if(r.kind==='item'&&imgFlag)add(10,imgFlag);
 if(r.kind==='item'){const rs=o.filter(i=>i.s===2&&i.sd&&daysSince(i.sd)<60&&i.co===r.co&&(i.marka||'')===(r.marka||'')&&r.marka);if(rs.length)add(15,'niedawno sprzedałeś już taką samą rzecz tej marki; kilka identycznych sprzedaży wygląda jak handel, wystaw ją dużo później')}
 if(ochr()&&(r.stan==='nzm'||r.stan==='nbm'))add(15,'trwa tryb ochronny: teraz wystawiaj tylko rzeczy używane, nowe odłóż na później');
 if(!r.od)add(5,'dopisz jedno zdanie od siebie, wtedy opis jest naprawdę twój','mid');
@@ -739,7 +742,7 @@ const FAKE=/nike|adidas|jordan|north face|tnf|moncler|stone island|ralph|lacoste
 const fotoFor=k=>ODZ.includes(k)?'Na wieszaku albo na płasko w domu, przód i tył, metka z marką i rozmiarem, materiał z bliska, wady z bliska. Bez białego tła jak w sklepie.':(FOTO[k]||FOTO.inne);
 
 /* ===== generowanie ===== */
-const show=()=>{cur=mode==='item'?genItem():genLot();$('o-t').textContent=cur.t;$('o-d').textContent=cur.d;$('o-p').textContent=cur.p;{const z=mode==='item'?sezon(cur.kat,cur.co):null;$('o-z').hidden=!z;if(z){$('o-z').className='warn '+(z.ok?'good':'mid');$('o-z').textContent=z.t}}$('o-f').textContent=mode==='item'?fotoFor(cur.kat)+(FAKE.test(cur.marka||'')?' Ta marka jest często podrabiana: zrób wyraźne zdjęcie metki wewnętrznej z kodem, to ucina zgłoszenia o podróbkę.':'')+' Do tego jedno zdjęcie, na którym widać, że rzecz była używana (np. lekkie zmechacenie, przetarcie, wygnieciona wkładka). To najlepszy dowód przy zgłoszeniu.':'Jedno zdjęcie całej paczki i jedno z bliska, żeby było widać, co to.';renderAssess(assess(cur));$('res').hidden=false;$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
+const show=()=>{cur=mode==='item'?genItem():genLot();$('o-t').textContent=cur.t;$('o-d').textContent=cur.d;$('o-p').textContent=cur.p+(()=>{if(mode!=='item')return'';const S=items.filter(i=>i.s===2&&i.zl&&i.kat===cur.kat&&(!cur.marka||!i.marka||i.marka.toLowerCase()===String(cur.marka).toLowerCase()));if(S.length<2)return'';const v=S.map(i=>+i.zl).sort((a,b)=>a-b),m=v[Math.floor(v.length/2)];return` Twoje sprzedaże podobnych (${S.length}): zwykle ok. ${m} zł, od ${v[0]} do ${v[v.length-1]} zł.`})();{const z=mode==='item'?sezon(cur.kat,cur.co):null;$('o-z').hidden=!z;if(z){$('o-z').className='warn '+(z.ok?'good':'mid');$('o-z').textContent=z.t}}$('o-f').textContent=mode==='item'?fotoFor(cur.kat)+(FAKE.test(cur.marka||'')?' Ta marka jest często podrabiana: zrób wyraźne zdjęcie metki wewnętrznej z kodem, to ucina zgłoszenia o podróbkę.':'')+' Do tego jedno zdjęcie, na którym widać, że rzecz była używana (np. lekkie zmechacenie, przetarcie, wygnieciona wkładka). To najlepszy dowód przy zgłoszeniu.':'Jedno zdjęcie całej paczki i jedno z bliska, żeby było widać, co to.';renderAssess(assess(cur));$('res').hidden=false;$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
 $('gen').onclick=show;$('again').onclick=show;
 $('cp-t').onclick=()=>cur&&copy(cur.t);$('cp-d').onclick=()=>cur&&copy(cur.d);$('cp-a').onclick=()=>copy($('appeal').textContent);
 $('ap-f').onclick=()=>{const all=items.filter(i=>i.kind==='item'),used=all.filter(i=>i.stan!=='nzm'&&i.stan!=='nbm').length,sold=items.filter(i=>i.s===2).length,kats=[...new Set(all.map(i=>KATN[i.kat]).filter(Boolean))].slice(0,4).join(', ').toLowerCase();
@@ -748,7 +751,7 @@ const FIELDS=['i-gdzie','i-kup','i-dow','i-par','i-fot','i-co','i-kat','i-marka'
 const getF=()=>Object.fromEntries(FIELDS.map(i=>[i,$(i).type==='checkbox'?$(i).checked:$(i).value]));
 const setF=f=>{FIELDS.forEach(i=>{if(f&&i in f){if($(i).type==='checkbox')$(i).checked=f[i];else $(i).value=f[i]}});showK()};
 const clearF=()=>{FIELDS.forEach(i=>{const e=$(i);if(e.type==='checkbox')e.checked=e.defaultChecked;else if(e.tagName==='SELECT')e.selectedIndex=e.querySelector('[selected]')?[...e.options].findIndex(o=>o.defaultSelected):0;else e.value=''});katTouched=false;showK()};
-$('save').onclick=()=>{if(!cur)return;const rec={t:cur.t,d:cur.d,kind:cur.kind,stan:cur.stan||'',marka:cur.marka||'',co:cur.co||'',rozm:cur.rozm||'',kat:cur.kat||'',od:cur.od||'',c:cur.c||0,sc:assess(cur).s,f:getF()};if(curImg)rec.img=curImg;curImg=null;$('i-img').value='';$('i-imgp').innerHTML='';ls.set('vg-last',{stan:$('i-stan').value,czemu:$('i-czemu').value,dl:$('i-dl').value});
+$('save').onclick=()=>{if(!cur)return;const rec={t:cur.t,d:cur.d,kind:cur.kind,stan:cur.stan||'',marka:cur.marka||'',co:cur.co||'',rozm:cur.rozm||'',kat:cur.kat||'',od:cur.od||'',c:cur.c||0,sc:assess(cur).s,f:getF()};if(curImg)rec.img=curImg;curImg=null;imgFlag='';$('i-img').value='';$('i-imgp').innerHTML='';ls.set('vg-last',{stan:$('i-stan').value,czemu:$('i-czemu').value,dl:$('i-dl').value});
 if(editId){const i=items.find(x=>x.id===editId);if(i){Object.assign(i,rec);if(i.s===1)i.ed=today()}editId=null;$('save').textContent='Dodaj do planu';toast('Zapisane zmiany')}else{items.push({id:Date.now(),s:0,on:'',...rec});toast('Dodane do planu')}
 store();clearF();$('res').hidden=true;cur=null;document.querySelector('main').scrollTop=0};
 
@@ -793,11 +796,11 @@ $('mix').innerHTML=w.length?'<div class="warn bad"><ul>'+w.map(x=>'<li>'+esc(x)+
 const renderPlan=()=>{
 renderStats();
 const per=limitDzis(),t=today(),q=$('p-q').value.trim().toLowerCase();
-const all=items,todoA=all.filter(i=>i.s===0&&i.kind!=='lot'),lots=all.filter(i=>i.s===0&&i.kind==='lot'),lotOn=all.some(i=>i.kind==='lot'&&i.s===1),on=all.filter(i=>i.s===1),sold=all.filter(i=>i.s===2);
+const sOk=i=>{const z=i.kind==='item'?sezon(i.kat,i.co):null;return !z||z.ok?0:1},all=items,todoA=all.filter(i=>i.s===0&&i.kind!=='lot').map((i,k)=>[i,k]).sort((a,b)=>sOk(a[0])-sOk(b[0])||a[1]-b[1]).map(x=>x[0]),lots=all.filter(i=>i.s===0&&i.kind==='lot'),lotOn=all.some(i=>i.kind==='lot'&&i.s===1),on=all.filter(i=>i.s===1),sold=all.filter(i=>i.s===2);
 $('k-todo').textContent=todoA.length+lots.length;$('k-on').textContent=on.length;$('k-sold').textContent=sold.length;
 const doneToday=all.filter(i=>i.on===t).length,left=Math.max(0,per-doneToday);
 const days=todoA.length&&!isRest(0)?Math.ceil(Math.max(0,todoA.length-left)/per)+(left?1:0):0;
-$('p-info').textContent=isRest(0)?'Dziś dzień przerwy. Odpisuj na wiadomości i wysyłaj paczki, ale nic nie wystawiaj.':doneToday>=per?`Dziś ${g('wystawiłeś','wystawiłaś')} już ${doneToday}. Na dziś wystarczy, reszta jutro.`:`Dziś możesz wystawić jeszcze ${left}.`+(todoA.length?(days<=1?' Wszystko z listy wystawisz dziś.':(()=>{let d=0,c=todoA.length-left,k=0;while(c>0&&k<400){k++;if(!isRest(k)){c-=per}}const e=new Date();e.setDate(e.getDate()+k);return` Wszystko z listy wystawisz do ${e.toLocaleDateString('pl-PL',{day:'numeric',month:'long'})}.`})()):'');
+$('p-info').textContent=(lastPuls<60&&!ochr()?'Puls jest w strefie ryzyka, więc limit spadł o 1. ':'')+(isRest(0)?'Dziś dzień przerwy. Odpisuj na wiadomości i wysyłaj paczki, ale nic nie wystawiaj.':doneToday>=per?`Dziś ${g('wystawiłeś','wystawiłaś')} już ${doneToday}. Na dziś wystarczy, reszta jutro.`:`Dziś możesz wystawić jeszcze ${left}.`+(todoA.length?(days<=1?' Wszystko z listy wystawisz dziś.':(()=>{let d=0,c=todoA.length-left,k=0;while(c>0&&k<400){k++;if(!isRest(k)){c-=per}}const e=new Date();e.setDate(e.getDate()+k);return` Wszystko z listy wystawisz do ${e.toLocaleDateString('pl-PL',{day:'numeric',month:'long'})}.`})()):''));
 if(!all.length){$('plan').innerHTML='<div class="empty">Plan jest pusty. Napisz ogłoszenie w zakładce Nowe i kliknij „Dodaj do planu”.</div>';return}
 const pf=$('p-f').querySelector('.on').dataset.f,m=i=>(!q||(i.t+' '+i.d).toLowerCase().includes(q))&&(pf===''||i.s===+pf);
 let h='',k=0,day=0;
@@ -815,7 +818,7 @@ if(a==='cp')copy(i.d);
 if(a==='ship'){i.w=1;i.wd=today();store();renderPlan();toast('Odhaczone. Zachowaj zdjęcie paczki i potwierdzenie nadania, to dowód przy sporze')}
 if(a==='drop'){if(i.c)i.c=r5(i.c*.9);i.dr=today();store();renderPlan();const nd=items.filter(x=>x.dr===today()).length;toast(nd>=4?`Dziś już ${nd} obniżki, resztę zostaw na jutro`:'Zapisane')}
 if(a==='next'){if(i.kind==='lot'&&items.some(x=>x.kind==='lot'&&x.s===1)){toast('Najpierw sprzedaj wystawioną paczkę');return}if(items.filter(x=>x.on===today()).length>=limitDzis()&&!b.dataset.c){b.dataset.c=1;b.textContent='Limit na dziś! Na pewno?';b.style.borderColor='var(--acc)';b.style.color='var(--acc)';toast('Dzienny limit osiągnięty, lepiej jutro');return}const w=markOn(i);if(items.filter(x=>x.on===today()).length>limitDzis())toast('Uwaga: dziś już ponad limit');else if(w)toast(w);store();renderPlan()}
-if(a==='zg'){if(i.zg)delete i.zg;else{i.zg=today();addEv('zgl');toast('Zapisane. Tryb ochronny: limit 2 dziennie')}store();renderPlan()}
+if(a==='zg'){if(i.zg)delete i.zg;else{i.zg=today();i.zgx=1;addEv('zgl');toast('Zapisane. Tryb ochronny: limit 2 dziennie')}store();renderPlan()}
 if(a==='cpz')copy(obrona(i));
 if(a==='oc'){i.oc=i.oc===5?3:i.oc===3?0:5;if(!i.oc)delete i.oc;store();renderPlan();toast(i.oc===5?'Ocena 5★ zapisana, to dowód dla Vinted':i.oc?'Zapisana słabsza ocena':'Usunięte')}
 if(a==='qe'){i.qe=!i.qe;renderPlan()}
@@ -848,7 +851,7 @@ const ostatnie=()=>Math.max(0,...items.filter(x=>x.on===today()&&x.ont).map(x=>x
 const minOd=()=>{const o=ostatnie();return o?Math.floor((Date.now()-o)/60000):999};
 const markOn=i=>{const m=minOd();i.s=1;i.on=today();i.ont=Date.now();return m<ODST?`Wystawione. Następną daj za ok. ${ODST-m} min, nie wszystko naraz.`:null};
 const todayList=()=>{const per=limitDzis(),left=isRest(0)?0:Math.max(0,per-items.filter(i=>i.on===today()).length);
-const pool=items.filter(i=>i.s===0&&i.kind!=='lot'&&!dzSkip.includes(i.id)),used=new Set(items.filter(i=>i.on===today()).map(i=>(i.marka||'')+'|'+i.kat)),a=[];
+const pool=items.filter(i=>i.s===0&&i.kind!=='lot'&&!dzSkip.includes(i.id)).map((i,k)=>[i,k]).sort((a,b)=>{const f=i=>{const z=i.kind==='item'?sezon(i.kat,i.co):null;return !z||z.ok?0:1};return f(a[0])-f(b[0])||a[1]-b[1]}).map(x=>x[0]),used=new Set(items.filter(i=>i.on===today()).map(i=>(i.marka||'')+'|'+i.kat)),a=[];
 for(const pass of [0,1])for(const i of pool){if(a.length>=left||a.includes(i))continue;const k=(i.marka||'')+'|'+i.kat;if(pass||!used.has(k)){a.push(i);used.add(k)}}
 if(a.length<left&&!items.some(i=>i.kind==='lot'&&i.s===1)&&!items.some(i=>i.kind==='lot'&&i.s===2&&i.sd&&daysSince(i.sd)<14)){const l=items.find(i=>i.s===0&&i.kind==='lot'&&!dzSkip.includes(i.id));if(l&&items.filter(i=>i.s===2&&i.kind==='item').length>=3)a.push(l)}
 return{a,left}};
@@ -983,7 +986,7 @@ $('sp-r').innerHTML=`<div class="out"><p class="d">${esc(t)}</p></div>${extra}<d
 const EVN={ban:'Blokada konta',spor:'Spór o paczkę',dac:'Vinted prosi o dane (DAC7)',zgl:'Vinted zgłosił albo ukrył ogłoszenie',ostrz:'Ostrzeżenie od Vinted',wer:'Prośba o weryfikację',konf:'Konflikt z kupującym',nek:'Ktoś mnie nęka'};
 const evs=()=>ls.get('vg-ev',[]);
 const ochr=()=>{const E=evs().filter(e=>daysSince(e.d)<14);const pow=E.filter(e=>['zgl','ostrz','wer','ban'].includes(e.t));const k=E.filter(e=>e.t==='konf'||e.t==='nek'||e.t==='spor');if(!pow.length&&k.length<2)return null;const d0=[...pow,...k].map(e=>e.d).sort().pop();return 14-daysSince(d0)};
-const limitDzis=()=>{const p=+$('p-dzien').value;return ochr()?Math.min(2,p):p};
+let lastPuls=100;const limitDzis=()=>{const p=+$('p-dzien').value;return ochr()?Math.min(2,p):lastPuls<60?Math.max(1,p-1):p};
 const ILE2={kilka:'kilka razy',sezon:'przez jeden sezon',rok:'około roku',lata:'dwa, trzy lata',dlugo:'kilka lat'};
 const CZE={maly:'zrobił się za mały',duzy:'jest za duży',szafa:'robię porządki w szafie',nie:'już tego nie używam',styl:'zmieniłem styl',prezent:'to był nietrafiony prezent',dom:'się przeprowadzam'};
 const obrona=i=>{const f=i.f||{},lot=i.kind==='lot';let b;
@@ -993,7 +996,11 @@ const kup=f['i-kup'],dw=[f['i-dow']&&'moje starsze zdjęcie, na którym tego uż
 b=`To moja prywatna rzecz${kup?` (${kup})`:''}${ile?`, ${g('używałem','używałam')} jej ${ile}`:''}. Sprzedaję, bo ${cz.replace('zmieniłem',g('zmieniłem','zmieniłam'))}.${wady?` Ma ślady użytkowania (${wady}), widać je na zdjęciach.`:i.stan!=='nzm'&&i.stan!=='nbm'?' Na zdjęciach widać, że była używana.':''}${i.od?` ${i.od}`:''}${dw.length?` Na potwierdzenie mogę przesłać ${dw.join(' oraz ')}.`:''}`}
 return`Dzień dobry,\nmoje ogłoszenie „${i.t}” zostało zgłoszone albo ukryte jako sprzedaż komercyjna. ${b} Zdjęcia robię sam w domu. Jestem osobą prywatną, nie prowadzę firmy i nie kupuję rzeczy na odsprzedaż. Mogę dosłać dodatkowe zdjęcia. Proszę o ponowne sprawdzenie ogłoszenia.\nPozdrawiam\nNazwa użytkownika`};
 const addEv=t=>{const E=evs();E.push({t,d:today()});ls.set('vg-ev',E.slice(-50))};
-const puls=()=>{const t=today(),per=limitDzis(),R=[];let s=100;
+const cecha=i=>[i.marka&&['m:'+i.marka.toLowerCase(),'marka '+cap(i.marka)],i.kat&&['k:'+i.kat,'kategoria '+((typeof KATN!=='undefined'&&KATN[i.kat])||i.kat).toLowerCase()],(i.stan==='nzm'||i.stan==='nbm')&&['n:1','rzeczy nowe'],i.c&&['c:'+(i.c<20?0:i.c<60?1:2),i.c<20?'cena poniżej 20 zł':i.c<60?'cena 20–60 zł':'cena ponad 60 zł'],i.on&&['d:'+dd(i.on).getDay(),'wystawione w '+['niedzielę','poniedziałek','wtorek','środę','czwartek','piątek','sobotę'][dd(i.on).getDay()]]].filter(Boolean);
+const wzorce=()=>{const Z=items.filter(i=>i.zgx);if(Z.length<2)return[];const all=items.filter(i=>i.s>0||i.zgx),C={};Z.forEach(i=>cecha(i).forEach(([k,t])=>{(C[k]=C[k]||{t,n:0}).n++}));
+return Object.entries(C).filter(([k,v])=>v.n>=2).map(([k,v])=>{const a=all.filter(i=>cecha(i).some(([x])=>x===k)).length;return{k,t:v.t,n:v.n,all:a}}).filter(w=>w.n/w.all>=.3).sort((a,b)=>b.n-a.n).slice(0,3)};
+const powt=()=>{const A=items.filter(i=>i.s<2&&i.kind==='item');if(A.length<5)return[];const C={};A.forEach(i=>new Set((i.d||'').split(/(?<=[.?])\s+|\n+/).map(x=>x.trim().toLowerCase()).filter(x=>x.length>18)).forEach(z=>C[z]=(C[z]||0)+1));return Object.entries(C).filter(([,n])=>n/A.length>.4&&n>=3).sort((a,b)=>b[1]-a[1]).map(([z,n])=>({z,n}))};
+const puls=()=>{const t=today(),per=ochr()?Math.min(2,+$('p-dzien').value):+$('p-dzien').value,R=[];let s=100;
 const add=(p,lvl,msg,rada)=>{s-=p;R.push({lvl,msg,rada})};
 const byDay={};items.forEach(i=>{if(i.on)byDay[i.on]=(byDay[i.on]||0)+1});
 const last7=Object.entries(byDay).filter(([d])=>daysSince(d)<7),sum7=last7.reduce((a,[,n])=>a+n,0),max7=last7.reduce((a,[,n])=>Math.max(a,n),0),over=last7.filter(([,n])=>n>per).length;
@@ -1030,7 +1037,9 @@ if(act.length>=4){const own=act.filter(i=>i.od).length/act.length;if(own<.3)add(
 if(act.length>=3){const weak=act.filter(i=>i.f&&odpor(i.f,i.stan,i.od).n<4).length;if(weak/act.length>.4)add(8,'mid',`${weak} z ${act.length} ogłoszeń słabo broni się przy zgłoszeniu (brak twojego zdania, czasu używania albo śladów użytkowania).`,'W Planie kliknij Edytuj przy tych rzeczach i dopisz, jak długo używałeś i jedno zdanie od siebie.')}
 {const o=ochr(),E=evs().filter(e=>daysSince(e.d)<30);if(o)add(15,'bad',`Tryb ochronny: jeszcze ${o} dni. Był sygnał od Vinted albo konflikty.`,'Maksymalnie 2 rzeczy dziennie, tylko używane, żadnych paczek resztek. Nie kłóć się w wiadomościach.');else if(E.length)add(5,'mid',`W 30 dni zapisane sygnały: ${E.length}.`,'Zrób przegląd na zapas niżej i popraw słabe ogłoszenia.')}
 {const sp=items.filter(i=>i.s===2&&!i.w&&i.sd&&daysSince(i.sd)>=2);if(sp.length)add(10,'bad',`${sp.length} ${sp.length===1?'paczka czeka':'paczki czekają'} na wysyłkę od 2 dni albo dłużej.`,'Wyślij dziś. Spóźniona paczka to złość kupującego, a potem spór albo zgłoszenie.')}
-s=Math.max(0,Math.min(100,s));
+{const W=wzorce();W.forEach(w=>R.push({lvl:'mid',msg:`U ciebie zgłaszano już: ${w.t} (${w.n} z ${w.all}).`,rada:`Przy takich rzeczach uzupełnij teczkę dowodów i zdjęcie śladów użytkowania, zanim wystawisz.`}))}
+{const P=powt();if(P.length)add(6,'mid',`To samo zdanie w wielu opisach: „${P[0].z}” (${P[0].n} razy).`,'Przy kilku rzeczach kliknij Edytuj i „Inna wersja”, albo usuń to zdanie z Moich zwrotów.')}
+s=Math.max(0,Math.min(100,s));lastPuls=s;
 const st=s>=80?['Spokojnie','var(--ok)','Idziesz dobrze. Tak trzymaj.']:s>=60?['Uważaj','var(--warn)','Kilka rzeczy do poprawy, zrób je w pierwszej kolejności.']:['Ryzyko','var(--acc)','Zwolnij i popraw to, co niżej, zanim wystawisz coś nowego.'];
 return{s,st,R,stats:{td,per,sum7,max7,n30,z30,ny,zy,act:act.length}}};
 $('rk').addEventListener('change',()=>{const v=[...$('rk').querySelectorAll('input:checked')].reduce((a,e)=>a+ +e.value,0);
@@ -1119,9 +1128,12 @@ const T3=[['Mit: DAC7 to ban','Nie. Po 30 sprzedażach albo ok. 2000 € Vinted 
 const T1=[['Oficjalnie: regularny dochód','Regulamin: sprzedawca komercyjny to ktoś, kto sprzedaje dla regularnego dochodu. Vinted patrzy na liczbę zamówień i przychód.'],['Dużo ogłoszeń jednego dnia','15–20 rzeczy naraz to najczęstszy powód blokady. Trzymaj się planu.'],['Opisy z jednego szablonu','Ten sam tekst w każdym ogłoszeniu wygląda jak sklep.'],['Dużo nowych rzeczy i jednej marki','Sprzedający piszą, że to częsty sygnał. Vinted tego oficjalnie nie potwierdza.'],['Ta sama rzecz w kilku rozmiarach','Najprostszy sygnał, że masz towar.'],['Język sklepu','Hurt, dostępne rozmiary, wysyłka 24h, faktura, outlet, zapraszam na inne aukcje.'],['Zdjęcia jak ze sklepu','Katalogowe albo studyjne na białym tle.'],['Dziesiątki takich samych rzeczy','Resztki wystaw jako jedną paczkę, po jednej naraz.']];
 const T2=[['Oszczędzaj czas: zniżki na zestawy','W ustawieniach Vinted włącz zniżki na zestawy. Kupujący sami biorą po kilka rzeczy, mniej pisania i jedna paczka.'],['Tryb urlopowy','Gdy nie masz czasu wysyłać, włącz w Vinted tryb urlopowy. Ogłoszenia się ukryją i nikt nie czeka.'],['Zdjęcia za jednym razem','Raz w tygodniu zrób zdjęcia kilku rzeczom naraz, a wystawiaj je potem po kilka dziennie z Wystawiam dziś.'],['Dyktuj zamiast pisać','Mikrofon na klawiaturze telefonu działa w każdym polu, też w szybkiej liście.'],['Wystawiaj według planu','Kilka dziennie, nie wszystko naraz.'],['Twoje zdania','Pole „jedno zdanie po swojemu” robi największą różnicę.'],['Własne zdjęcia','W domu, przy dziennym świetle. Metka i wady z bliska.'],['Markowe rzeczy','Przy Nike czy Hugo Boss dodaj zdjęcie metki i wszywki.'],['Jedno konto','Nie zakładaj drugiego. Vinted łączy konta i blokuje wszystkie.'],['Nie usuwaj i nie wrzucaj na nowo masowo','Masowe kasowanie i ponowne wystawianie wygląda jak sklep.'],['Rzeczy robione ręcznie','Ich sprzedaż też łamie regulamin zwykłego konta.'],['Odpowiadaj po ludzku','Zakładka Odpowiedzi ma gotowce w twoim stylu.']];
 const tip=([b,p])=>`<div class="tip"><b>${esc(b)}</b><p>${esc(p)}</p></div>`;
+const TUT=[['Witaj','Ta aplikacja pomaga sprzedawać twoje rzeczy na Vinted tak, żeby nie wyglądało to na sklep. Zajmie ci to minutę.'],['1. Nowe','Wpisz rzecz: co, marka, rozmiar, stan, jak długo używana, dlaczego sprzedajesz. Dopisz jedno zdanie od siebie. Kliknij „Napisz ogłoszenie” i „Dodaj do planu”.'],['2. Wystawiam dziś','Codziennie otwierasz „Wystawiam dziś”: kopiujesz tytuł, opis i cenę, wklejasz w Vinted, klikasz „Gotowe”. Aplikacja pilnuje limitu, przerw i odstępów.'],['3. Plan','Tu są wszystkie rzeczy: do wystawienia, wystawione, sprzedane. Klikasz „Sprzedane”, „Wysłane”, a przy zgłoszeniu „Zgłosili / ukryli”.'],['4. Puls konta','Na ekranie tytułowym widzisz Puls. Jeśli spada, wejdź i zrób to, co każe. Tam też zapisujesz sygnały od Vinted.'],['5. Kopia','Raz w tygodniu: Plan, na dole „Zapisz kopię do pliku”. Plan jest tylko w tym telefonie.'],['Gotowe','Zasada na co dzień: kilka rzeczy dziennie, używane, z twoim zdaniem i twoimi zdjęciami. Powodzenia.']];
+const tut=()=>{let k=0;const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:90;background:rgba(40,30,20,.45);display:flex;align-items:center;justify-content:center;padding:18px';const draw=()=>{o.innerHTML=`<div class="tip" style="max-width:420px;width:100%;background:var(--card,#fff);box-shadow:0 10px 30px rgba(0,0,0,.25)"><b style="font-size:19px">${esc(TUT[k][0])}</b><p style="font-size:16px">${esc(TUT[k][1])}</p><p class="hint">${k+1} / ${TUT.length}</p><div class="btns"><button class="btn alt" data-t="x" type="button">Zamknij</button><button class="btn" data-t="n" type="button">${k<TUT.length-1?'Dalej':'Zaczynamy'}</button></div></div>`};draw();o.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t==='n'&&k<TUT.length-1){k++;draw()}else{o.remove();ls.set('vg-tut',1)}};document.body.appendChild(o)};
+$('tut-b').onclick=tut;
 $('tips1').innerHTML=T1.map(tip).join('');$('tips3').innerHTML=T3.map(tip).join('');$('tips2').innerHTML=T2.map(tip).join('');
 /* ===== ekran startowy, menu i aktualizacje ===== */
-const APP_VERSION='4.2';
+const APP_VERSION='4.3';
 const PWA=(location.protocol==='https:'&&location.hostname.endsWith('github.io'))||location.hostname==='localhost';
 $('ver').textContent='Wersja '+APP_VERSION;$('kal').innerHTML='<p>'+esc(KAL[new Date().getMonth()])+' Rzeczy poza sezonem odłóż: wystawione nie w porę wiszą i trzeba je obniżać.</p>';
 $('ver2').textContent='Wersja aplikacji: '+APP_VERSION+'. Aktualizacje pobierają się same przy uruchomieniu.';
@@ -1131,7 +1143,7 @@ const vNum=v=>String(v).split('.').map(Number).reduce((a,x,i)=>a+x/1000**i,0);
 const T={el:$('st'),s:$('st-s'),b:$('st-b'),pb:$('st-pb'),n:$('st-n'),m:$('st-m'),v:$('st-v')};
 const bar=p=>{T.b.style.width=Math.max(0,Math.min(100,p))+'%'};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const menu=(notes,ver)=>{
+const menu=(notes,ver)=>{if(!ls.get('vg-tut',0))setTimeout(()=>{if(!document.querySelector('[data-t]'))tut()},600);
 const todo=items.filter(i=>i.s===0).length,td=items.filter(i=>i.on===today()).length,per=limitDzis();
 $('st-plan').textContent=todo?`${todo} do wystawienia`:'Pusty, dodaj rzeczy';
 const nd=todayList().a.length,ns=items.filter(i=>i.s===2&&!i.w).length,no=items.filter(longOn).length;

@@ -1,0 +1,13 @@
+# Generator ogłoszeń — zasady projektu
+
+## PRIORYTET NADRZĘDNY (zawsze, przy każdej zmianie)
+Robimy wszystko, żeby użytkownik, sprzedając swoje rzeczy **zgodnie z regulaminem Vinted**, nigdy więcej nie dostał bana.
+Każdą funkcję oceniamy pod tym kątem: czy zmniejsza ryzyko, że prawdziwa prywatna sprzedaż zostanie uznana za komercyjną.
+
+Granica: aplikacja pomaga, żeby uczciwe ogłoszenia wyglądały na to, czym są. Nie ukrywa towaru, nie rozbija hurtu na wiele ogłoszeń, nie pomaga w drugim koncie ani w obchodzeniu blokad. To też chroni konto.
+
+## Sposób pracy
+- Oszczędnie i szybko: tylu agentów, ilu trzeba, łatki wydawane od razu.
+- Wszystko po polsku.
+- Opisy w stylu użytkownika: potocznie, na luzie, jak pisane z telefonu.
+- Aplikacja: jeden plik index.html + manifest.json + sw.js (PWA, GitHub Pages, gałąź main). Przy zmianie podbij wersję cache w sw.js.

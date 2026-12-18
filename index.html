@@ -664,7 +664,7 @@ const co=val('i-co')||'rzecz',kat=$('i-kat').value,marka=val('i-marka'),rozm=val
 const odz=ODZ.includes(kat),uz=odz||kat==='buty'?g('noszone','noszone'):'używane',u0=odz||kat==='buty'?'noszone':'używane';
 const N=[co,marka].filter(Boolean).join(' ')+(rozm?(kat==='buty'?', rozm. '+rozm:', rozmiar '+rozm):'');
 const L=[];
-L.push(fresh('open-'+ton,S[ton].open).replace('{N}',N).replace(/^(.)/,c=>c.toUpperCase()));
+L.push(fresh('open-'+ton,S[ton].open.filter(x=>!(stan==='nzm'||stan==='nbm')||!/używan/.test(x))).replace('{N}',N).replace(/^(.)/,c=>c.toUpperCase()));
 const det=[];
 if(kolor&&dl>=2)det.push(ton==='rzecz'?'Kolor: '+kolor+'.':'Kolor '+kolor+'.');
 if(odz&&dl>=2){const m=$('i-mat').value,k=$('i-kroj').value;if(m)det.push(ton==='rzecz'?'Materiał: '+m+'.':'Materiał '+m+'.');if(k)det.push('Krój '+k+'.')}
@@ -686,6 +686,7 @@ let lines=L.filter(Boolean);
 if(dl===1)lines=[lines[0],...lines.slice(1).filter((x,i)=>i<3)];
 {const Z=zwroty();if(Z.length&&R()<.6)lines.push(fresh('zw',Z))}
 let d=humanize(lines,ton);if(e)d+='\n\n'+e;
+if(!odz&&kat!=='buty'&&kat!=='akces')d=d.replace(/Nowe z metką/g,'Nowe, w oryginalnym opakowaniu').replace(/Stan nowy, z metką/g,'Stan nowy, w opakowaniu').replace(/Z metką/g,'Nowe, w opakowaniu').replace(/z metką/g,'w opakowaniu').replace(/,? ?metki już nie ma/g,', bez opakowania').replace(/Bez metki/g,'Bez opakowania').replace(/bez metki/g,'bez opakowania').replace(/tylko przymierzone w domu/g,'tylko sprawdzone w domu').replace(/przymierzon\w*/g,'sprawdzone').replace(/Dziur i plam brak/g,'Bez uszkodzeń').replace(/Bez dziur i plam/g,'Bez uszkodzeń').replace(/z mojej szafy/g,'z mojego domu').replace(/Porządki w szafie/g,'Porządki w domu').replace(/w szafie/g,'w domu');
 const t=title(co,marka,rozm,kolor,kat);
 const kupno=parseFloat($('i-cena').value);
 return{t,d,p:price(kat,marka,stan,kupno),c:priceNum(kat,marka,stan,kupno),kind:'item',stan,kat,marka:marka.toLowerCase(),co:co.toLowerCase(),rozm:rozm.toLowerCase(),od};
@@ -749,7 +750,7 @@ const FLAGS=[
 [/https?:\/\/|www\./i,20,'linki w opisie są zabronione i wyglądają jak reklama'],
 [/sprzedaj\w* (za|dla) (koleżank|znajom|siostr|mam[ęy]|kogoś)|na zlecenie|w imieniu|na prowizj/i,20,'sprzedaż za kogoś albo na zlecenie to pośrednictwo, a to handel'],
 [/obserwuj (mnie|mój profil)|zapraszam do obserwowania|zostaw serduszko|daj serduszko/i,10,'proszenie o obserwacje i serduszka wygląda jak promocja sklepu'],
-[/cena za (sztukę|szt)|w ilości|kilka sztuk|mam (ich )?więcej|więcej sztuk/i,25,'„mam więcej sztuk” to wprost towar'],
+[/cena za (sztukę|szt)|w ilości|kilka sztuk|mam (ich )?więcej (sztuk|takich|tego)|więcej sztuk/i,25,'„mam więcej sztuk” to wprost towar'],
 [/(kolory|rozmiary|wzory|warianty) do wyboru|wybierz (kolor|rozmiar)|dostępne kolory/i,25,'„do wyboru” to język sklepu z towarem'],
 [/jakość premium|premium jakość|najwyższa jakość|najlepsza jakość/i,10,'„najwyższa jakość” brzmi jak reklama'],
 [/dropship|pre-?order|przedsprzedaż|na zamówienie|czas realizacji|realizacj\w* zamówie/i,25,'„na zamówienie”, „czas realizacji” to język sklepu']];
@@ -776,7 +777,7 @@ const act=o.filter(i=>i.kind==='item'&&i.s<2).concat([r]);
 if(act.length>=4){const nz=act.filter(i=>i.stan==='nzm'||i.stan==='nbm').length/act.length;if(nz>.3)add(12,`nowe rzeczy to ${Math.round(nz*100)}% ogłoszeń; przeplataj je z używanymi`)}
 if(r.stan==='nzm'&&o.filter(i=>i.stan==='nzm'&&i.s<2).length>=2)add(10,'kilka rzeczy z metką naraz to częsty powód blokady');
 if(r.marka&&act.length>=5){const n=act.filter(i=>i.marka===r.marka).length;if(n/act.length>.5)add(10,'ponad połowa ogłoszeń to ta sama marka; wystawiaj na przemian z innymi')}
-if((r.stan==='nzm'||r.stan==='nbm')&&/nosz|noszon|używan|ślad|przetar|sprane|zmechac|plam/i.test((r.d||'').replace(/bez (śladów|wad)[^.]*/gi,'')))add(12,'stan „nowy”, a w opisie są ślady używania; wybierz zgodny stan, inaczej spór i zgłoszenie');
+if((r.stan==='nzm'||r.stan==='nbm')&&/nosz|noszon|używan|ślad|przetar|sprane|zmechac|plam/i.test((r.d||'').replace(/bez (śladów|wad)[^.]*|(nigdy |w ogóle )?nie\s*(był[aoy]? )?(nosz|używ)\w*|nienosz\w*|nieużyw\w*/gi,'')))add(12,'stan „nowy”, a w opisie są ślady używania; wybierz zgodny stan, inaczej spór i zgłoszenie');
 if(r.stan==='bdb'&&val('i-wady')&&!/brak|bez|nie ma|żadn/i.test(val('i-wady')))add(6,'stan „bardzo dobry” z opisanymi wadami; uczciwiej wybrać „dobry”, kupujący nie poczuje się oszukany','mid');
 {const dk=detect(r.co||'');if(dk&&r.kat&&dk!==r.kat&&KATN[dk]&&KATN[r.kat])add(8,'kategoria „'+KATN[r.kat]+'” nie pasuje do „'+r.co+'”; rzeczy w złej kategorii Vinted ukrywa, a ludzie je zgłaszają. Lepiej: „'+KATN[dk]+'”','mid')}
 if(r.kind==='item'&&(r.d||'').length<70)add(5,'bardzo krótki opis; dopisz jedno zdanie od siebie, dlaczego sprzedajesz i jak długo używane','mid');
@@ -931,7 +932,7 @@ if(a==='olx')copy(i.t+'\n\n'+i.d.replace(/vinted/gi,'').trim()+'\n\nOdbiór osob
 if(a==='sh'){navigator.share({title:i.t,text:i.t+'\n\n'+i.d}).catch(()=>{})}
 if(a==='ship'){i.w=1;i.wd=today();store();renderPlan();toast('Odhaczone. Zachowaj zdjęcie paczki i potwierdzenie nadania, to dowód przy sporze')}
 if(a==='drop'){if(i.kind==='item'&&(z=>z&&!z.ok)(sezon(i.kat,i.co))&&!b.dataset.s){b.dataset.s=1;b.textContent='Poza sezonem. Obniżyć mimo to?';toast('Poza sezonem rzecz schodzi wolniej. Lepiej poczekaj na sezon niż tnij cenę');return}if(i.dr&&daysSince(i.dr)<7&&!b.dataset.c){b.dataset.c=1;b.textContent='Obniżka była '+daysSince(i.dr)+' dni temu. Na pewno?';toast('To samo ogłoszenie obniżaj najwyżej raz w tygodniu');return}if(i.c){const o=i.c;i.c=r5(i.c*.9);(i.ph=i.ph||[]).push([today(),o,i.c])}i.dr=today();store();renderPlan();const nd=items.filter(x=>x.dr===today()).length;toast(nd>=4?`Dziś już ${nd} obniżki, resztę zostaw na jutro`:'Zapisane')}
-if(a==='next'){{const bl=blokada(i);if(bl){toast(bl);return}}if(i.kind==='lot'&&items.some(x=>x.kind==='lot'&&x.s===1)){toast('Najpierw sprzedaj wystawioną paczkę');return}if(items.filter(x=>x.on===today()).length>=limitDzis()&&!b.dataset.c){b.dataset.c=1;b.textContent='Limit na dziś! Na pewno?';b.style.borderColor='var(--acc)';b.style.color='var(--acc)';toast('Dzienny limit osiągnięty, lepiej jutro');return}const snap=JSON.stringify(i);const w=markOn(i);undoAct('Cofnij „Wystawiłem”',i,snap);if(items.filter(x=>x.on===today()).length>limitDzis())toast('Uwaga: dziś już ponad limit');else if(w)toast(w);store();renderPlan()}
+if(a==='next'){{const bl=blokada(i);if(bl){toast(bl);return}}if(i.kind==='lot'&&items.some(x=>x.kind==='lot'&&x.s===1)){toast('Najpierw sprzedaj wystawioną paczkę');return}{const rst=isRest(0);if((rst||items.filter(x=>x.on===today()).length>=limitDzis())&&!b.dataset.c){b.dataset.c=1;b.textContent=rst?'Dziś przerwa! Na pewno?':'Limit na dziś! Na pewno?';b.style.borderColor='var(--acc)';b.style.color='var(--acc)';toast(rst?(wyj(0)?'Jesteś na wyjeździe, lepiej po powrocie':'Dziś dzień przerwy, lepiej jutro'):'Dzienny limit osiągnięty, lepiej jutro');return}}const snap=JSON.stringify(i);const w=markOn(i);undoAct('Cofnij „Wystawiłem”',i,snap);if(items.filter(x=>x.on===today()).length>limitDzis())toast('Uwaga: dziś już ponad limit');else if(w)toast(w);store();renderPlan()}
 if(a==='zg'){if(i.zg)delete i.zg;else{i.zg=today();i.zgx=1;addEv('zgl');toast('Zapisane. Tryb ochronny: limit 2 dziennie')}store();renderPlan()}
 if(a==='cpz')copy(obrona(i));
 if(a==='oc'){i.oc=i.oc===5?3:i.oc===3?0:5;if(!i.oc)delete i.oc;store();renderPlan();toast(i.oc===5?'Ocena 5★ zapisana, to dowód dla Vinted':i.oc?'Zapisana słabsza ocena':'Usunięte')}
@@ -960,6 +961,7 @@ $('bk-r').onclick=()=>{const t=$('bk-t');if(t.hidden){t.hidden=false;t.focus();r
 addEventListener('claude:export',e=>e.detail.setRows('#plan',items.map(i=>({'Tytuł':i.t,'Opis':i.d,'Status':ST[i.s]}))));
 
 /* ===== dni, obniżki, wysyłka ===== */
+const plf=(n,a,b,c)=>n===1?a:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?b:c;
 const robo=d=>{const x=dd(d),t=new Date();if(!x)return 0;t.setHours(0,0,0,0);let n=0;while(x<t){x.setDate(x.getDate()+1);const w=x.getDay();if(w&&w!==6)n++}return n};
 const dd=s=>{const[a,b,c]=String(s||'').split('-').map(Number);return a?new Date(a,b-1,c):null};
 const daysSince=s=>{const d=dd(s);return d?Math.floor((dd(today())-d)/864e5):0};
@@ -980,11 +982,11 @@ const pool=items.filter(i=>i.s===0&&i.kind!=='lot'&&!i.odd&&!dzSkip.includes(i.i
 for(const pass of [0,1])for(const i of pool){if(a.length>=left||a.includes(i))continue;const k=(i.marka||'')+'|'+i.kat;if(pass||!used.has(k)){a.push(i);used.add(k)}}
 if(a.length<left&&!krawedz()&&!items.some(i=>i.kind==='lot'&&i.s===1)&&!items.some(i=>i.kind==='lot'&&i.s===2&&i.sd&&daysSince(i.sd)<14)){const l=items.find(i=>i.s===0&&i.kind==='lot'&&!dzSkip.includes(i.id));if(l&&items.filter(i=>i.s===2&&i.kind==='item').length>=3)a.push(l)}
 return{a,left}};
-const wyjMsg=()=>{const W=WYJ(),ns=items.filter(i=>i.s===2&&!i.w).length;if(!W.a||!W.b)return '';if(!wyj(0)&&wyj(1))return `<div class="warn mid"><b>Jutro wyjazd.</b> Wieczorem włącz w Vinted tryb urlopowy.${ns?' Najpierw wyślij '+ns+' '+(ns===1?'paczkę':'paczki')+'.':''} Nie wystawiaj dziś nic na szybko.</div>`;if(W.b===today())return '<div class="warn mid">Dziś koniec wyjazdu. Wyłącz w Vinted tryb urlopowy i zacznij spokojnie, od 1–2 rzeczy.</div>';if(wyj(0)&&ns)return `<div class="warn bad">Masz ${ns} niewysłanych paczek. Na wyjeździe Vinted może anulować zamówienie, to zły znak. Poproś kogoś o nadanie albo napisz do kupującego przez Vinted.</div>`;return ''};
+const wyjMsg=()=>{const W=WYJ(),ns=items.filter(i=>i.s===2&&!i.w).length;if(!W.a||!W.b)return '';if(!wyj(0)&&wyj(1))return `<div class="warn mid"><b>Jutro wyjazd.</b> Wieczorem włącz w Vinted tryb urlopowy.${ns?' Najpierw wyślij '+ns+' '+(ns===1?'paczkę':'paczki')+'.':''} Nie wystawiaj dziś nic na szybko.</div>`;if(W.b===today())return '<div class="warn mid">Dziś koniec wyjazdu. Wyłącz w Vinted tryb urlopowy i zacznij spokojnie, od 1–2 rzeczy.</div>';if(wyj(0)&&ns)return `<div class="warn bad">Masz ${ns} ${plf(ns,'niewysłaną paczkę','niewysłane paczki','niewysłanych paczek')}. Na wyjeździe Vinted może anulować zamówienie, to zły znak. Poproś kogoś o nadanie albo napisz do kupującego przez Vinted.</div>`;return ''};
 const dzJutro=()=>{if(trwa())return '';if(isRest(1))return '<div class="warn mid">Jutro dzień przerwy od wystawiania. Tylko odpisuj i wysyłaj.</div>';const n=items.filter(i=>i.s===0&&!i.odd&&i.kind!=='lot').slice(0,3);return n.length&&!isRest(0)?`<p class="hint">Jutro na start: ${n.map(i=>esc(i.t)).join(', ')}.</p>`:''};
 const dzShip=()=>{const S=items.filter(i=>i.s===2&&!i.w);if(!S.length)return '';const st=S.filter(i=>i.sd&&robo(i.sd)>=3);return `<div class="warn ${st.length?'bad':'mid'}"><b>Najpierw paczki:</b> ${S.length} do nadania${st.length?(z=>z?`, w tym ${st.length} ${st.length===1?'ma':'mają'} już tylko ${z} ${z===1?'dzień roboczy':'dni robocze'}`:`, w tym ${st.length} po terminie albo w ostatnim dniu: wyślij dziś`)(Math.max(0,5-Math.max(...st.map(i=>robo(i.sd))))):''}. Szybka wysyłka to dobre oceny, a dobre oceny bronią konta.</div>`};
 const renderDzis=()=>{const{a,left}=todayList(),done=items.filter(i=>i.on===today()).length;
-if(!a.length){$('dz').innerHTML=wyjMsg()+dzShip()+dzJutro()+`<div class="tip"><b>${trwa()?'Trwa blokada konta do '+trwa():wyj(0)?'Wyjazd do '+WYJ().b:isRest(0)?'Dziś dzień przerwy':left?'Na dziś nie ma nic w planie':'Na dziś wystarczy'}</b><p>${trwa()?'Nic nie wystawiaj, nawet jeśli Vinted pozwala. Wejdź w Puls konta: plan i teczka na wypadek bana.':wyj(0)?'Włącz w Vinted tryb urlopowy (Ustawienia, Tryb urlopowy), wtedy nikt nie czeka na paczkę. Nic nie wystawiaj.':isRest(0)?'Zwykła osoba nie wystawia codziennie. Odpisuj i wysyłaj, a wystawianie jutro.':left?'Dodaj rzeczy w zakładce Nowe albo całą listą.':`${g('Wystawiłeś','Wystawiłaś')} dziś ${done}. Reszta jutro, tak jest bezpieczniej.`}</p></div>`+(dzSkip.length?'<button class="btn alt" id="dz-r" type="button">Pokaż pominięte</button>':'');const r=$('dz-r');if(r)r.onclick=()=>{dzSkip=[];renderDzis()};return}
+if(!a.length){$('dz').innerHTML=wyjMsg()+dzShip()+`<div class="tip"><b>${trwa()?'Trwa blokada konta do '+trwa():wyj(0)?'Wyjazd do '+WYJ().b:isRest(0)?'Dziś dzień przerwy':left?'Na dziś nie ma nic w planie':'Na dziś wystarczy'}</b><p>${trwa()?'Nic nie wystawiaj, nawet jeśli Vinted pozwala. Wejdź w Puls konta: plan i teczka na wypadek bana.':wyj(0)?'Włącz w Vinted tryb urlopowy (Ustawienia, Tryb urlopowy), wtedy nikt nie czeka na paczkę. Nic nie wystawiaj.':isRest(0)?'Zwykła osoba nie wystawia codziennie. Odpisuj i wysyłaj, a wystawianie jutro.':left?'Dodaj rzeczy w zakładce Nowe albo całą listą.':`${g('Wystawiłeś','Wystawiłaś')} dziś ${done}. Reszta jutro, tak jest bezpieczniej.`}</p></div>`+dzJutro()+(dzSkip.length?'<button class="btn alt" id="dz-r" type="button">Pokaż pominięte</button>':'');const r=$('dz-r');if(r)r.onclick=()=>{dzSkip=[];renderDzis()};return}
 const i=a[0];
 const mo=minOd(),od=i.kind==='item'&&i.f?odpor(i.f,i.stan,i.od):null;
 const hr=new Date().getHours(),pora=hr<7||hr>=23?'Późno w nocy. Ludzie nie wystawiają o tej porze masowo, lepiej rano.':'';
@@ -1136,17 +1138,17 @@ const cecha=i=>[i.marka&&['m:'+i.marka.toLowerCase(),'marka '+cap(i.marka)],i.ka
 const wzorce=()=>{const Z=items.filter(i=>i.zgx);if(Z.length<2)return[];const all=items.filter(i=>i.s>0||i.zgx),C={};Z.forEach(i=>cecha(i).forEach(([k,t])=>{(C[k]=C[k]||{t,n:0}).n++}));
 return Object.entries(C).filter(([k,v])=>v.n>=2).map(([k,v])=>{const a=all.filter(i=>cecha(i).some(([x])=>x===k)).length;return{k,t:v.t,n:v.n,all:a}}).filter(w=>w.n/w.all>=.3).sort((a,b)=>b.n-a.n).slice(0,3)};
 const powt=()=>{const A=items.filter(i=>i.s<2&&i.kind==='item');if(A.length<5)return[];const C={};A.forEach(i=>new Set((i.d||'').split(/(?<=[.?])\s+|\n+/).map(x=>x.trim().toLowerCase()).filter(x=>x.length>18)).forEach(z=>C[z]=(C[z]||0)+1));return Object.entries(C).filter(([,n])=>n/A.length>.4&&n>=3).sort((a,b)=>b[1]-a[1]).map(([z,n])=>({z,n}))};
-const puls=()=>{const t=today(),per=ochr()?Math.min(2,+$('p-dzien').value):+$('p-dzien').value,R=[];let s=100;
+const puls=()=>{const t=today(),per=(()=>{const p=+$('p-dzien').value;if(trwa())return 0;const e=ETAP();if(e)return rozruch()?Math.max(1,EP[e].dz-1):Math.min(EP[e].dz,p);return ochr()?Math.min(2,p):p})(),R=[];let s=100;
 const add=(p,lvl,msg,rada)=>{s-=p;R.push({lvl,msg,rada})};
 const byDay={};items.forEach(i=>{if(i.on)byDay[i.on]=(byDay[i.on]||0)+1});
-const last7=Object.entries(byDay).filter(([d])=>daysSince(d)<7),sum7=last7.reduce((a,[,n])=>a+n,0),max7=last7.reduce((a,[,n])=>Math.max(a,n),0),over=last7.filter(([,n])=>n>per).length;
+const last7=Object.entries(byDay).filter(([d])=>daysSince(d)<7),sum7=last7.reduce((a,[,n])=>a+n,0),max7=last7.reduce((a,[,n])=>Math.max(a,n),0),over=last7.filter(([d,n])=>d!==t&&n>Math.max(per,1)).length;
 const td=byDay[t]||0;
 if(td>per)add(15,'bad',`Dziś ${g('wystawiłeś','wystawiłaś')} ${td}, limit to ${per}.`,'Na dziś koniec wystawiania. Jutro zrób przerwę albo wystaw 1–2 rzeczy.');
 if(over>=2)add(12,'bad',`W ostatnim tygodniu ${over} dni ponad limit.`,'Przez najbliższe 3 dni wystawiaj mniej niż limit.');
 else if(over===1&&td<=per)add(5,'mid','Raz w tym tygodniu był dzień ponad limit.','Trzymaj się planu w Wystawiam dziś.');
 if(last7.length>=6)add(6,'mid',`Wystawiasz prawie codziennie (${last7.length} z 7 dni).`,'Zrób dziś dzień przerwy. Zwykła osoba nie wystawia codziennie, a stały rytm wygląda jak sklep.');
 {const ts=items.filter(i=>i.on===t&&i.ont).map(i=>i.ont).sort();let br=0;for(let k=2;k<ts.length;k++)if(ts[k]-ts[k-2]<30*60000)br=1;if(br)add(6,'mid','Dziś kilka ogłoszeń w ciągu pół godziny.','Rozłóż wystawianie na cały dzień, np. rano i wieczorem.')}
-if(sum7>per*6)add(8,'mid',`${sum7} ogłoszeń w 7 dni to dużo jak na prywatną osobę.`,'Zwolnij, zrób 1–2 dni przerwy w tygodniu.');
+if(per&&sum7>per*6)add(8,'mid',`${sum7} ogłoszeń w 7 dni to dużo jak na prywatną osobę.`,'Zwolnij, zrób 1–2 dni przerwy w tygodniu.');
 const sold30=items.filter(i=>i.s===2&&i.sd&&daysSince(i.sd)<30),n30=sold30.length,z30=sold30.reduce((a,i)=>a+(+i.zl||0),0);
 if(n30>=20||z30>=2000)add(15,'bad',`W 30 dni: ${n30} sprzedaży, ${z30} zł. To wygląda jak regularny dochód.`,'Zwolnij wystawianie na kilka tygodni. Nie wystawiaj nowych rzeczy z metką.');
 else if(n30>=12||z30>=1200)add(7,'mid',`W 30 dni: ${n30} sprzedaży, ${z30} zł.`,'Dobrze idzie, ale nie przyspieszaj. Rozłóż resztę na dłużej.');
@@ -1159,7 +1161,7 @@ const grp={};act.forEach(i=>{const k=i.co+'|'+(i.marka||'');(grp[k]=grp[k]||new 
 const grpK={};act.forEach(i=>{const k=i.co+'|'+(i.marka||'');(grpK[k]=grpK[k]||new Set()).add(((i.f&&i.f['i-kolor'])||'').toLowerCase())});const multiK=Object.entries(grpK).filter(([k,v])=>v.size>1&&!multi.some(([m])=>m===k));
 if(multiK.length)add(15,'bad',`Ta sama rzecz w kilku kolorach: ${multiK.map(([k])=>cap(k.split('|')[0])).join(', ')}.`,'Zostaw jeden kolor w ogłoszeniach, resztę wystaw dużo później albo wcale.');
 if(multi.length)add(15,'bad',`Ta sama rzecz w kilku rozmiarach: ${multi.map(([k])=>cap(k.split('|')[0])).join(', ')}.`,'Zostaw jeden rozmiar w ogłoszeniach. Pozostałe wystaw dużo później albo wcale.');
-if(act.length>=6){const pc={};act.forEach(i=>i.c&&(pc[i.c]=(pc[i.c]||0)+1));const tp=Math.max(0,...Object.values(pc));if(tp/act.length>.6)add(6,'mid',`${tp} ogłoszeń ma tę samą cenę.`,'Zróżnicuj ceny według stanu i marki, równe ceny wyglądają jak cennik sklepu.')}
+if(act.length>=6){const pc={};act.forEach(i=>i.c&&(pc[i.c]=(pc[i.c]||0)+1));const tp=Math.max(0,...Object.values(pc));if(tp/act.length>.6)add(6,'mid',`${tp} ${plf(tp,'ogłoszenie ma','ogłoszenia mają','ogłoszeń ma')} tę samą cenę.`,'Zróżnicuj ceny według stanu i marki, równe ceny wyglądają jak cennik sklepu.')}
 {const on=items.filter(i=>i.s===1).length;if(on>60)add(6,'mid',`${on} ogłoszeń aktywnych naraz.`,'Zanim dodasz nowe, sprzedaj albo obniż te, które wiszą. Prywatna szafa rzadko ma ponad 60 rzeczy naraz.')}
 {const s30=items.filter(i=>i.s===2&&i.sd&&daysSince(i.sd)<30&&i.kind==='item');if(s30.length>=5){const nz=s30.filter(i=>i.stan==='nzm'||i.stan==='nbm').length/s30.length;if(nz>.4)add(10,'bad',`${Math.round(nz*100)}% sprzedanych w 30 dni to rzeczy nowe.`,'Sprzedawaj teraz głównie używane. Dużo nowych sprzedaży to najczęstszy powód uznania za sklep.')}}
 if(act.length>=5){const cz={};act.forEach(i=>i.f&&i.f['i-czemu']&&(cz[i.f['i-czemu']]=(cz[i.f['i-czemu']]||0)+1));const tc=Math.max(0,...Object.values(cz));if(tc/act.length>.7)add(4,'mid','Prawie wszędzie ten sam powód sprzedaży.','Przy kilku rzeczach wybierz inny prawdziwy powód: za mały, nie noszę, prezent, zmiana stylu.')}
@@ -1185,8 +1187,8 @@ if(ETAP()===2){const DT=ls.get('vg-tchk',{});if(Object.values(DT).filter(Boolean
 {const O=ls.get('vg-odm',[]).filter(d=>daysSince(d)<7).length;if(O>=3)add(4,'mid',`W tym tygodniu ${O} razy ${g('odmówiłeś','odmówiłaś')} zniżki.`,'Złośliwe zgłoszenia często przychodzą po odmowie. Odpisuj krótko i grzecznie (Spokojne odpowiedzi), nie wdawaj się w dyskusję, natrętów blokuj.')}
 {const s7=items.filter(i=>i.s===2&&i.sd&&daysSince(i.sd)<7).length;if(s7>=6)add(6,'mid',`${s7} sprzedaży w 7 dni.`,'Dużo sprzedaży naraz to regularny dochód w oczach Vinted. Przez kilka dni nic nowego nie wystawiaj, tylko wysyłaj.')}
 {const A=items.filter(i=>i.s<2&&i.ah);let pr=null;for(let x=0;x<A.length&&!pr;x++)for(let y=x+1;y<A.length;y++)if(ham(A[x].ah,A[y].ah)<=4){pr=[A[x],A[y]];break}if(pr)add(8,'bad',`To samo zdjęcie w „${pr[0].t}” i „${pr[1].t}”.`,'Każda rzecz musi mieć własne zdjęcie. Podmień jedno w Vinted przez edycję.')}
-{const n=ls.get('vg-delt',[]).filter(x=>daysSince(x.d)<7).length;if(n>=3)add(8,'mid',`${n} usuniętych wystawionych ogłoszeń w 7 dni.`,'Nie kasuj masowo. Sprzedane oznaczaj jako sprzedane, a niechciane zostaw albo edytuj.')}
-{const on=items.filter(i=>i.on).map(i=>i.on),rec=on.filter(d=>daysSince(d)<3).length,prev=on.filter(d=>daysSince(d)>=3);const lastPrev=prev.length?Math.min(...prev.map(daysSince)):null;if(rec>=4&&lastPrev!=null&&lastPrev>=33)add(10,'bad',`Po ${lastPrev-3} dniach ciszy nagle ${rec} nowych ogłoszeń.`,'Nagły wysyp po długiej przerwie wygląda jak przejęte konto albo start sklepu. Wracaj powoli: 1 dziennie przez tydzień.')}
+{const n=ls.get('vg-delt',[]).filter(x=>daysSince(x.d)<7).length;if(n>=3)add(8,'mid',`${n} ${plf(n,'usunięte wystawione ogłoszenie','usunięte wystawione ogłoszenia','usuniętych wystawionych ogłoszeń')} w 7 dni.`,'Nie kasuj masowo. Sprzedane oznaczaj jako sprzedane, a niechciane zostaw albo edytuj.')}
+{const on=items.filter(i=>i.on).map(i=>i.on),rec=on.filter(d=>daysSince(d)<3).length,prev=on.filter(d=>daysSince(d)>=3);const lastPrev=prev.length?Math.min(...prev.map(daysSince)):null;if(rec>=4&&lastPrev!=null&&lastPrev>=33)add(10,'bad',`Po ${lastPrev-3} dniach ciszy nagle ${rec} ${plf(rec,'nowe ogłoszenie','nowe ogłoszenia','nowych ogłoszeń')}.`,'Nagły wysyp po długiej przerwie wygląda jak przejęte konto albo start sklepu. Wracaj powoli: 1 dziennie przez tydzień.')}
 {const SB=shadow();if(SB)add(10,'bad',SB,'Możliwe ukrycie ogłoszeń (shadowban). Przez 3–5 dni nic nie wystawiaj, nie usuwaj ogłoszeń i popraw najsłabsze. To często etap przed ostrzeżeniem.')}
 {let n=0;const pp=limitDzis()||per;for(let k=1;k<=60;k++){const d=new Date();d.setDate(d.getDate()-k);const kk=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if((byDay[kk]||0)>Math.max(pp,1))break;n++}if(n>=7&&items.some(i=>i.on))R.push({lvl:'good',msg:`${n>=60?'Ponad 60':n} dni z rzędu w limicie.`,rada:'Tak trzymaj. Spokojne tempo to najlepsza ochrona przed uznaniem za sklep.'})}
 s=Math.max(0,Math.min(krawedz()?59:100,s));lastPuls=s;{const H=ls.get('vg-ph',{});if(H[t]!==s){H[t]=s;const K=Object.keys(H).sort();while(K.length>30)delete H[K.shift()];ls.set('vg-ph',H)}}
@@ -1305,7 +1307,7 @@ const tut=()=>{let k=0;const o=document.createElement('div');o.style.cssText='po
 $('tut-b').onclick=tut;
 $('tips1').innerHTML=T1.map(tip).join('');$('tips3').innerHTML=T3.map(tip).join('');$('tips2').innerHTML=T2.map(tip).join('');
 /* ===== ekran startowy, menu i aktualizacje ===== */
-const APP_VERSION='5.4';
+const APP_VERSION='5.5';
 const PWA=(location.protocol==='https:'&&location.hostname.endsWith('github.io'))||location.hostname==='localhost';
 $('ver').textContent='Wersja '+APP_VERSION;$('kal').innerHTML='<p>'+esc(KAL[new Date().getMonth()])+' Rzeczy poza sezonem odłóż: wystawione nie w porę wiszą i trzeba je obniżać.</p>';
 $('ver2').textContent='Wersja aplikacji: '+APP_VERSION+'. Aktualizacje pobierają się same przy uruchomieniu.';

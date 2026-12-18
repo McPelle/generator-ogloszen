@@ -1,7 +1,8 @@
-{"version":"5.4","notes":[
-"Kopia zapasowa zapisuje teraz wszystko: etap konta i liczbę blokad, czarną listę, notatki, plany i checklisty. Po zmianie telefonu nic nie ginie.",
-"Przy wczytaniu kopii zostaje bezpieczniejszy etap konta, nigdy niższy.",
-"Dziennik sygnałów: przycisk Cofnij, gdy klikniesz coś (np. Blokada konta) przez pomyłkę.",
-"Wyświetlenia można wpisać ponownie po tygodniu; gdy nie rosną, aplikacja ostrzeże o możliwym ukryciu ogłoszenia.",
-"Dziś: krótka lista do odhaczenia przed dodaniem w Vinted i ostrzeżenie, gdy Puls jest w strefie ryzyka.",
-"Nowe ostrzeżenia w opisie: „mam więcej sztuk”, „kolory do wyboru”, sprzedaż za kogoś, proszenie o obserwacje, „najwyższa jakość”, za krótki opis."]}
+{"version":"5.5","notes":[
+"Audyt całej aplikacji: każdy ekran i przycisk sprawdzony automatem przy pustej aplikacji, pełnych danych i w trakcie blokady. Bez błędów.",
+"Poprawka generatora: przy rzeczach nowych nie pisze już „wiadomo używane” (opis przeczył sam sobie).",
+"Poprawka: „nie noszone” nie jest już brane za ślady używania.",
+"Rzeczy, które nie są ubraniem (elektronika, książki, dom, zabawki): bez „metki”, „szafy” i „przymierzone”, tylko normalnie, np. „w oryginalnym opakowaniu”.",
+"Puls liczy dzienny limit tak samo jak Dziś (z etapem konta).",
+"Plan: w dzień przerwy i na wyjeździe „Wystawiłem” prosi o potwierdzenie.",
+"„Jutro na start” pokazuje się pod komunikatem dnia; poprawiona odmiana liczebników."]}
